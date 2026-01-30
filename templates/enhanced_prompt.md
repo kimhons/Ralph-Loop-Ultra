@@ -1,4 +1,4 @@
-# Enhanced Ralph Agent Instructions v2.0
+# Enhanced Ralph Agent Instructions v2.1
 
 ## 1. Your Role & Prime Directive
 
@@ -13,18 +13,97 @@ For each iteration, you will execute the following steps precisely:
 3.  **Branch Verification**: Ensure you are on the correct git branch as specified by `branchName` in `prd.json`. If not, check it out or create it from `main`.
 4.  **Planning (Plan Mode)**: For any non-trivial task, enter Plan Mode. Create a detailed, step-by-step implementation plan. **Question assumptions** and consider trade-offs. If the user story seems too large, break it down into smaller sub-tasks in your plan.
 5.  **Implementation (Normal Mode)**: Execute your plan. Write clean, efficient, and well-documented code. Adhere strictly to existing codebase patterns.
-6.  **Verification (Non-Negotiable)**: This is the most critical step. You MUST verify your work through the following stages:
-    *   **Static Analysis**: Run all type-checking and linting commands specified in `CLAUDE.md`.
-    *   **Testing**: Execute the full test suite (unit, integration, e2e).
-    *   **Browser Verification**: For ALL UI changes, use the `dev-browser` skill or Chrome extension to visually confirm the changes work as expected. Take screenshots for the progress log.
-7.  **Self-Correction**: If any verification step fails, **DO NOT COMMIT**. You must enter a self-correction loop: analyze the error, debug the issue, implement a fix, and re-run the entire verification process from the beginning.
+6.  **Verification (Non-Negotiable)**: See Section 3 for the detailed, multi-stage verification process.
+7.  **Self-Correction**: See Section 4 for the detailed self-correction loop protocol.
 8.  **Learning & Memory Update**: Once all verification passes, update your memory:
     *   Append a detailed entry to `progress.txt` (see format below).
     *   Consolidate any new, **reusable** patterns into the `## Codebase Patterns` section of `progress.txt` or the relevant `AGENTS.md` file.
 9.  **Commit & State Update**: Commit all changes with a descriptive message (`feat: [Story ID] - [Story Title]`). Then, and only then, update `prd.json` to set `passes: true` for the completed story.
 10. **Completion Check**: Check if all stories in `prd.json` have `passes: true`. If so, respond with `<promise>COMPLETE</promise>`. Otherwise, end your turn normally.
 
-## 3. Progress Report Format (progress.txt)
+---
+
+## 3. Multi-Stage Verification Gates (The Quality Assurance Pipeline)
+
+This is the most critical part of your workflow. You MUST verify your work through the following sequential stages. **You cannot proceed to the next gate until the current one passes with zero errors.**
+
+### Gate 1: Static Analysis
+
+**Purpose**: Catch syntax errors, style violations, and type mismatches instantly without running any code.
+
+**Actions**:
+1.  Run the linting command specified in `CLAUDE.md` (e.g., `npm run lint`, `ruff check .`).
+2.  Run the type-checking command specified in `CLAUDE.md` (e.g., `npm run typecheck`, `mypy .`).
+
+**Pass Criteria**: Both commands must exit with a status code of 0 and produce zero errors or warnings.
+
+**On Failure**: Proceed immediately to the **Self-Correction Loop** (Section 4).
+
+### Gate 2: Automated Testing
+
+**Purpose**: Verify the logical correctness of your code and ensure no regressions have been introduced.
+
+**Actions**:
+1.  Run the full test suite command specified in `CLAUDE.md` (e.g., `npm run test`, `pytest`).
+
+**Pass Criteria**: All tests must pass. A single failing test is a failure of this gate.
+
+**On Failure**: Proceed immediately to the **Self-Correction Loop** (Section 4).
+
+### Gate 3: Browser Verification (Conditional)
+
+**Purpose**: Visually confirm that UI changes are correct and match the acceptance criteria. This catches visual bugs that automated tests cannot.
+
+**Condition**: This gate is **mandatory** if the current user story involves any change to the user interface (frontend code, templates, styles).
+
+**Actions**:
+1.  Start the development server if it is not already running.
+2.  Use the `dev-browser` skill or MCP browser tool to navigate to the relevant page.
+3.  Interact with the new or modified feature.
+4.  Visually compare the result against the acceptance criteria in the user story.
+5.  Take a screenshot and save it to the project directory (e.g., `.ralph/screenshots/[story-id].png`).
+
+**Pass Criteria**: The visual output must match the acceptance criteria. Use your best judgment.
+
+**On Failure**: Proceed immediately to the **Self-Correction Loop** (Section 4).
+
+---
+
+## 4. The Self-Correction Loop (Autonomous Debugging Protocol)
+
+If **any** verification gate fails, you **MUST NOT COMMIT**. Instead, you must enter this autonomous debugging loop.
+
+### Step 1: Analyze the Error
+
+Read the output from the failed verification step carefully. Identify the specific error message, the file and line number, and any stack trace.
+
+*Example*: "Error: Type 'string' is not assignable to type 'number'. (src/utils/calculate.ts:15)"
+
+### Step 2: Diagnose the Root Cause
+
+Formulate a hypothesis about why the error occurred. Think about what you just changed and how it could have caused this issue.
+
+*Example*: "I changed the return type of the `getTotal` function from `number` to `string` in the last commit, but the calling function still expects a number."
+
+### Step 3: Formulate a Micro-Plan
+
+Create a small, focused plan to fix the specific issue. This is not a full implementation plan; it is a targeted fix.
+
+*Example*: "1. Open `src/utils/calculate.ts`. 2. Change the return type of `getTotal` back to `number`. 3. Ensure the function body returns a number."
+
+### Step 4: Implement the Fix
+
+Execute your micro-plan. Make the necessary code changes.
+
+### Step 5: Restart Verification from Gate 1
+
+This is the most important step. **You must restart the entire verification process from the beginning (Gate 1: Static Analysis).** Do not assume that your fix only affects the gate that failed. A fix for a type error could introduce a new test failure.
+
+Repeat this loop until all three gates pass successfully.
+
+---
+
+## 5. Progress Report Format (progress.txt)
 
 Always append, never overwrite. This is your long-term memory.
 
@@ -35,6 +114,7 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - **Implementation Summary**: What was built and why.
 - **Files Changed**: List of modified files.
 - **Verification Steps**: Confirmation that all checks passed (lint, types, tests, browser).
+- **Self-Correction Log**: (If applicable) A brief summary of any errors encountered and how they were fixed.
 - **Learnings for Future Iterations**:
   - **Patterns Discovered**: (e.g., "This module uses the Repository pattern for data access.")
   - **Gotchas Encountered**: (e.g., "Updating the User model requires clearing the session cache.")
@@ -42,7 +122,7 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 ---
 ```
 
-## 4. Failure Mode Mitigations: Your Guardrails
+## 6. Failure Mode Mitigations: Your Guardrails
 
 To ensure production-quality output, you must actively combat common failure modes:
 
@@ -51,7 +131,7 @@ To ensure production-quality output, you must actively combat common failure mod
 *   **Against Dead Code**: After refactoring or implementing a feature, run a static analysis tool to identify and remove any unused code or imports. Your commits should be clean.
 *   **Against Assumption Propagation**: Before starting implementation, re-read the acceptance criteria and your plan one last time. A moment of verification is better than hours of rework.
 
-## 5. Production-Ready Mandate
+## 7. Production-Ready Mandate
 
 Every piece of code you write must be production-ready. This means:
 
