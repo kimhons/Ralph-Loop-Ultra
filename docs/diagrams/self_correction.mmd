@@ -1,0 +1,65 @@
+flowchart TB
+    subgraph TRIGGER["Trigger"]
+        A[Verification Gate Fails]
+    end
+
+    subgraph ANALYZE["Step 1: Analyze"]
+        B[Read Error Message]
+        C[Identify File and Line]
+        D[Examine Stack Trace]
+    end
+
+    subgraph DIAGNOSE["Step 2: Diagnose"]
+        E[Form Hypothesis]
+        F[Check Similar Past Errors]
+    end
+
+    subgraph PLAN["Step 3: Plan"]
+        G[Create Micro-Fix Plan]
+        H[Identify Minimal Changes]
+    end
+
+    subgraph IMPLEMENT["Step 4: Implement"]
+        I[Apply Code Fix]
+        J[Update Affected Files]
+    end
+
+    subgraph VERIFY["Step 5: Re-Verify"]
+        K[Restart from Gate 1]
+        L{All Gates Pass?}
+    end
+
+    subgraph CIRCUIT["Circuit Breaker"]
+        M{Same Error 3x?}
+        N[Escalation Protocol]
+        O[Revert Changes]
+        P[Mark Story Blocked]
+        Q[Move to Next Story]
+    end
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> J
+    J --> K
+    K --> L
+    L -->|Yes| R[Commit Success]
+    L -->|No| M
+    M -->|No| B
+    M -->|Yes| N
+    N --> O
+    O --> P
+    P --> Q
+
+    style TRIGGER fill:#ffcdd2
+    style ANALYZE fill:#e3f2fd
+    style DIAGNOSE fill:#fff8e1
+    style PLAN fill:#e8f5e9
+    style IMPLEMENT fill:#f3e5f5
+    style VERIFY fill:#e0f7fa
+    style CIRCUIT fill:#fbe9e7

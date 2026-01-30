@@ -1,0 +1,38 @@
+flowchart LR
+    subgraph INPUT["Input"]
+        A[Code Changes]
+    end
+
+    subgraph GATES["5-Stage Verification Pipeline"]
+        B[Gate 1: Static Analysis]
+        C[Gate 2: Type Checking]
+        D[Gate 3: Automated Tests]
+        E[Gate 4: Security Audit]
+        F[Gate 5: Browser Verify]
+    end
+
+    subgraph OUTPUT["Output"]
+        G[Commit Allowed]
+        H[Self-Correction Loop]
+    end
+
+    A --> B
+    B -->|ESLint/Ruff Pass| C
+    B -->|Fail| H
+    C -->|TypeScript/MyPy Pass| D
+    C -->|Fail| H
+    D -->|All Tests Pass| E
+    D -->|Fail| H
+    E -->|No Vulnerabilities| F
+    E -->|Fail| H
+    F -->|UI Matches Spec| G
+    F -->|Fail| H
+    H -->|Fix Applied| B
+
+    style B fill:#bbdefb
+    style C fill:#c8e6c9
+    style D fill:#fff9c4
+    style E fill:#ffccbc
+    style F fill:#e1bee7
+    style G fill:#a5d6a7
+    style H fill:#ef9a9a

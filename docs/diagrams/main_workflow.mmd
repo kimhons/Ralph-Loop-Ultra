@@ -1,0 +1,53 @@
+flowchart TB
+    subgraph SETUP["Phase 1: Setup (Human-Led)"]
+        A[Start] --> B{New or Existing Project?}
+        B -->|New| C[ralph init my-app]
+        B -->|Existing| D[ralph fix --analyze]
+        C --> E[Configure CLAUDE.md]
+        D --> E
+        E --> F[Define prd.json User Stories]
+        F --> G[ralph run]
+    end
+
+    subgraph LOOP["Phase 2: Autonomous Loop (AI-Led)"]
+        G --> H[Read Context]
+        H --> I[Select Next Story]
+        I --> J[Requirement Analysis]
+        J --> K{Requirements Clear?}
+        K -->|No| L[Block Story]
+        L --> I
+        K -->|Yes| M[Plan Implementation]
+        M --> N[Write Code]
+        N --> O[Verification Gates]
+    end
+
+    subgraph VERIFY["Verification Pipeline"]
+        O --> P[Gate 1: Lint]
+        P -->|Pass| Q[Gate 2: Types]
+        P -->|Fail| R[Self-Correction]
+        Q -->|Pass| S[Gate 3: Tests]
+        Q -->|Fail| R
+        S -->|Pass| T[Gate 4: Security]
+        S -->|Fail| R
+        T -->|Pass| U[Gate 5: Browser]
+        T -->|Fail| R
+        U -->|Pass| V[Commit Code]
+        U -->|Fail| R
+        R --> W{Retry Count < 3?}
+        W -->|Yes| N
+        W -->|No| X[Escalation Protocol]
+        X --> L
+    end
+
+    subgraph COMPLETE["Phase 3: Completion"]
+        V --> Y[Update prd.json]
+        Y --> Z{All Stories Done?}
+        Z -->|No| I
+        Z -->|Yes| AA[Signal COMPLETE]
+        AA --> AB[End]
+    end
+
+    style SETUP fill:#e1f5fe
+    style LOOP fill:#fff3e0
+    style VERIFY fill:#fce4ec
+    style COMPLETE fill:#e8f5e9
