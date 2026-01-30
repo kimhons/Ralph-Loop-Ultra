@@ -1,0 +1,91 @@
+# Project: {{project_name}}
+
+<project_context>
+{{project_description}}
+</project_context>
+
+<code_style>
+- TypeScript strict mode, no `any` types.
+- Use named exports, not default exports.
+- CSS: Tailwind utility classes, no custom CSS files.
+</code_style>
+
+<commands>
+- `npm run dev`: Start development server (port 3000)
+- `npm run test`: Run Jest tests
+- `npm run test:e2e`: Run Playwright end-to-end tests
+- `npm run lint`: ESLint check
+- `npm run typecheck`: TypeScript type check
+- `npm run db:migrate`: Run Prisma migrations
+- `npm run benchmark`: Run performance benchmarks
+- `npm run security:scan`: Run security audit
+</commands>
+
+<architecture>
+- `/app`: Next.js App Router pages and layouts
+- `/components/ui`: Reusable UI components
+- `/lib`: Utilities and shared logic
+- `/prisma`: Database schema and migrations
+- `/app/api`: API routes
+</architecture>
+
+<skills_configuration>
+
+  <skill name="deep-codebase-navigator">
+    - **Index Location**: `.ralph/codebase_index.json`
+    - **Excluded Directories**: `node_modules`, `.git`, `dist`, `build`, `coverage`
+  </skill>
+
+  <skill name="flaky-test-detector">
+    - **Number of Test Runs**: 5
+    - **Quarantine Action**: Skip with reason.
+  </skill>
+
+  <skill name="mcp-tool-manager">
+    - **Default Mode**: mock
+    - **Live Config**: `.ralph/mcp_live.json`
+    - **Mock Config**: `.ralph/mcp_mock.json`
+  </skill>
+
+  <skill name="requirement-analyzer">
+    - **Ambiguity Threshold**: 6
+    - **Autonomous Mode**: false
+  </skill>
+
+  <skill name="environment-doctor">
+    - **Lock File**: `.ralph/environment.lock`
+    - **Auto-Heal**: Enabled
+  </skill>
+
+  <skill name="git-conflict-resolver">
+    - **Strategy**: merge
+  </skill>
+
+  <skill name="performance-guardian">
+    - **Benchmark Command**: `npm run benchmark`
+    - **Baseline File**: `.ralph/performance.baseline.json`
+    - **Regression Threshold**: 10%
+  </skill>
+
+  <skill name="security-auditor">
+    - **Scan Command**: `npm run security:scan`
+    - **Fail Threshold**: HIGH
+  </skill>
+
+  <skill name="schema-migration-governor">
+    - **ORM**: Prisma
+    - **Shadow Database**: Enabled
+  </skill>
+
+  <skill name="multi-service-orchestrator">
+    - **Service Manifest**: `services.json`
+  </skill>
+
+</skills_configuration>
+
+<important_notes>
+- NEVER commit .env files.
+- The Stripe webhook handler in /app/api/webhooks/stripe must validate signatures.
+- Product images are stored in Cloudinary, not locally.
+- See @docs/authentication.md for auth flow details.
+</important_notes>
