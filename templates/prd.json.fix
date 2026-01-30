@@ -1,0 +1,50 @@
+{
+  "//": "PRD for Fixing/Completing an Existing Project",
+  "//": "Frame stories around bugs to fix or features to complete.",
+
+  "project": "[Your Project Name]",
+  "branchName": "ralph/fix-[feature-or-bug-name]",
+  "description": "[A concise description of the bug fix or feature completion effort.]",
+
+  "//": "======================================================================",
+  "//": "== USER STORIES                                                   ==",
+  "//": "== Prioritize blockers and foundational fixes first.              ==",
+  "//": "======================================================================",
+
+  "userStories": [
+    {
+      "//": "EXAMPLE 1: A bug fix story.",
+      "id": "BUG-001",
+      "title": "User is not logged out when clicking the logout button",
+      "description": "As a user, when I click the logout button, I expect to be logged out, but my session persists.",
+      "acceptanceCriteria": [
+        "Clicking the element with `id=\"logout-button\"` triggers a call to the `/api/logout` endpoint.",
+        "The `/api/logout` endpoint successfully clears the session cookie.",
+        "After the API call succeeds, the user is redirected to the '/login' page.",
+        "An end-to-end test is created to verify this entire flow.",
+        "Typecheck passes with zero errors."
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": "This is a critical security flaw and must be fixed first."
+    },
+    {
+      "//": "EXAMPLE 2: A feature completion story.",
+      "id": "FEAT-002",
+      "title": "Complete implementation of the profile picture upload feature",
+      "description": "As a user, I want to upload a profile picture, but the backend logic is missing.",
+      "acceptanceCriteria": [
+        "The `POST /api/users/me/avatar` endpoint is created.",
+        "The endpoint accepts a multipart/form-data request with an image file.",
+        "The image is resized to 256x256 pixels.",
+        "The resized image is uploaded to the S3 bucket specified in the environment variables.",
+        "The user's `avatarUrl` field in the database is updated with the S3 URL.",
+        "The endpoint returns the updated user object.",
+        "Unit tests for the endpoint are created and pass."
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": "The frontend component for this already exists but is currently disabled."
+    }
+  ]
+}

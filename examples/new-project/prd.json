@@ -1,0 +1,65 @@
+{
+  "project": "TaskFlow",
+  "branchName": "ralph/task-priority-feature",
+  "description": "Add task priority functionality to the TaskFlow app.",
+
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Add priority field to Task model",
+      "description": "As a developer, I need to store a task's priority in the database.",
+      "acceptanceCriteria": [
+        "A 'priority' field of type enum ('low', 'medium', 'high') is added to the Task model in schema.prisma.",
+        "The field has a default value of 'medium'.",
+        "The database is migrated successfully with `pnpm db:push`.",
+        "Typecheck passes with zero errors."
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-002",
+      "title": "Create API endpoint to update task priority",
+      "description": "As a developer, I need an API endpoint to change a task's priority.",
+      "acceptanceCriteria": [
+        "A PATCH endpoint is created at `/app/api/tasks/[id]/priority/route.ts`.",
+        "The endpoint accepts a JSON body with a 'priority' field.",
+        "Input is validated using Zod.",
+        "The endpoint returns the updated task object.",
+        "Unit tests for the endpoint are created and pass.",
+        "Typecheck passes with zero errors."
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-003",
+      "title": "Create PriorityBadge component",
+      "description": "As a user, I want to see a visual indicator of a task's priority.",
+      "acceptanceCriteria": [
+        "A new component `PriorityBadge.tsx` is created in `/components/ui`.",
+        "The component displays a colored badge based on priority (red for high, yellow for medium, green for low).",
+        "Typecheck passes with zero errors.",
+        "Verify in browser that the component renders correctly."
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-004",
+      "title": "Integrate PriorityBadge into TaskCard",
+      "description": "As a user, I want to see the priority on each task in my list.",
+      "acceptanceCriteria": [
+        "The `TaskCard` component is updated to display the `PriorityBadge`.",
+        "Typecheck passes with zero errors.",
+        "Verify in browser that the badge is visible on task cards."
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    }
+  ]
+}

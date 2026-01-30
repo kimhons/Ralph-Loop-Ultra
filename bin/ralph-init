@@ -1,0 +1,222 @@
+#!/bin/bash
+# ralph-init - Initialize a new project with the Enhanced Ralph System
+# Usage: ralph-init [project-name] [--template <template>]
+
+set -e
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Get the directory where this script is located
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RALPH_HOME="$(dirname "$SCRIPT_DIR")"
+TEMPLATES_DIR="$RALPH_HOME/templates"
+
+# Default values
+PROJECT_NAME=""
+TEMPLATE="default"
+TARGET_DIR=""
+
+# Print banner
+print_banner() {
+    echo -e "${BLUE}"
+    echo "╔═══════════════════════════════════════════════════════════════╗"
+    echo "║           Enhanced Ralph System - Project Initializer         ║"
+    echo "║         Autonomous, Production-Level Development              ║"
+    echo "╚═══════════════════════════════════════════════════════════════╝"
+    echo -e "${NC}"
+}
+
+# Print usage
+usage() {
+    echo "Usage: ralph-init <project-name> [options]"
+    echo ""
+    echo "Options:"
+    echo "  --template <name>    Use a specific template (default, nextjs, python, node)"
+    echo "  --dir <path>         Target directory (defaults to ./<project-name>)"
+    echo "  --help               Show this help message"
+    echo ""
+    echo "Examples:"
+    echo "  ralph-init my-app"
+    echo "  ralph-init my-app --template nextjs"
+    echo "  ralph-init my-app --dir /path/to/projects"
+}
+
+# Parse arguments
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --template)
+            TEMPLATE="$2"
+            shift 2
+            ;;
+        --dir)
+            TARGET_DIR="$2"
+            shift 2
+            ;;
+        --help)
+            print_banner
+            usage
+            exit 0
+            ;;
+        -*)
+            echo -e "${RED}Error: Unknown option $1${NC}"
+            usage
+            exit 1
+            ;;
+        *)
+            if [ -z "$PROJECT_NAME" ]; then
+                PROJECT_NAME="$1"
+            fi
+            shift
+            ;;
+    esac
+done
+
+# Validate project name
+if [ -z "$PROJECT_NAME" ]; then
+    print_banner
+    echo -e "${RED}Error: Project name is required${NC}"
+    echo ""
+    usage
+    exit 1
+fi
+
+# Set target directory
+if [ -z "$TARGET_DIR" ]; then
+    TARGET_DIR="./$PROJECT_NAME"
+fi
+
+print_banner
+
+echo -e "${BLUE}Initializing new project: ${GREEN}$PROJECT_NAME${NC}"
+echo -e "${BLUE}Template: ${GREEN}$TEMPLATE${NC}"
+echo -e "${BLUE}Directory: ${GREEN}$TARGET_DIR${NC}"
+echo ""
+
+# Check if directory already exists
+if [ -d "$TARGET_DIR" ]; then
+    echo -e "${YELLOW}Warning: Directory $TARGET_DIR already exists.${NC}"
+    read -p "Do you want to continue and add Ralph files? (y/n) " -n 1 -r
+    echo
+    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+        echo -e "${RED}Aborted.${NC}"
+        exit 1
+    fi
+else
+    mkdir -p "$TARGET_DIR"
+fi
+
+# Create directory structure
+echo -e "${BLUE}Creating directory structure...${NC}"
+mkdir -p "$TARGET_DIR/.ralph"
+mkdir -p "$TARGET_DIR/.ralph/archive"
+mkdir -p "$TARGET_DIR/.claude/rules"
+
+# Copy core templates
+echo -e "${BLUE}Copying Enhanced Ralph templates...${NC}"
+
+# Copy CLAUDE.md template
+if [ -f "$TEMPLATES_DIR/CLAUDE.md.$TEMPLATE" ]; then
+    cp "$TEMPLATES_DIR/CLAUDE.md.$TEMPLATE" "$TARGET_DIR/CLAUDE.md"
+else
+    cp "$TEMPLATES_DIR/CLAUDE.md.default" "$TARGET_DIR/CLAUDE.md"
+fi
+
+# Copy enhanced prompt
+cp "$TEMPLATES_DIR/enhanced_prompt.md" "$TARGET_DIR/.ralph/prompt.md"
+
+# Copy prd.json template
+cp "$TEMPLATES_DIR/prd.json.template" "$TARGET_DIR/.ralph/prd.json"
+
+# Copy ralph.sh
+cp "$TEMPLATES_DIR/ralph.sh" "$TARGET_DIR/.ralph/ralph.sh"
+chmod +x "$TARGET_DIR/.ralph/ralph.sh"
+
+# Create initial progress.txt
+cat > "$TARGET_DIR/.ralph/progress.txt" << 'EOF'
+# Ralph Progress Log
+Started: $(date)
+
+## Codebase Patterns
+<!-- Add reusable patterns discovered during development here -->
+
+---
+EOF
+
+# Create .gitignore additions
+cat >> "$TARGET_DIR/.gitignore" << 'EOF'
+
+# Ralph System
+.ralph/archive/
+.ralph/.last-branch
+CLAUDE.local.md
+EOF
+
+# Create helper scripts
+echo -e "${BLUE}Creating helper scripts...${NC}"
+
+# Create ralph-run script
+cat > "$TARGET_DIR/.ralph/run" << 'EOF'
+#!/bin/bash
+# Quick runner for Ralph loop
+cd "$(dirname "$0")"
+./ralph.sh --tool claude "${1:-20}"
+EOF
+chmod +x "$TARGET_DIR/.ralph/run"
+
+# Create ralph-status script
+cat > "$TARGET_DIR/.ralph/status" << 'EOF'
+#!/bin/bash
+# Check Ralph status
+cd "$(dirname "$0")"
+
+echo "=== PRD Status ==="
+if [ -f "prd.json" ]; then
+    TOTAL=$(jq '.userStories | length' prd.json)
+    DONE=$(jq '[.userStories[] | select(.passes == true)] | length' prd.json)
+    echo "Stories: $DONE / $TOTAL completed"
+    echo ""
+    echo "Pending stories:"
+    jq -r '.userStories[] | select(.passes == false) | "  - [\(.id)] \(.title)"' prd.json
+else
+    echo "No prd.json found"
+fi
+
+echo ""
+echo "=== Recent Progress ==="
+if [ -f "progress.txt" ]; then
+    tail -30 progress.txt
+else
+    echo "No progress.txt found"
+fi
+EOF
+chmod +x "$TARGET_DIR/.ralph/status"
+
+# Update CLAUDE.md with project name
+sed -i "s/\[Your Project Name\]/$PROJECT_NAME/g" "$TARGET_DIR/CLAUDE.md"
+
+# Success message
+echo ""
+echo -e "${GREEN}╔═══════════════════════════════════════════════════════════════╗${NC}"
+echo -e "${GREEN}║                    Project Initialized!                       ║${NC}"
+echo -e "${GREEN}╚═══════════════════════════════════════════════════════════════╝${NC}"
+echo ""
+echo -e "${YELLOW}Next steps:${NC}"
+echo ""
+echo "  1. ${BLUE}Configure your project:${NC}"
+echo "     Edit ${GREEN}$TARGET_DIR/CLAUDE.md${NC} with your project specifics"
+echo ""
+echo "  2. ${BLUE}Define your tasks:${NC}"
+echo "     Edit ${GREEN}$TARGET_DIR/.ralph/prd.json${NC} with your user stories"
+echo ""
+echo "  3. ${BLUE}Run the Ralph loop:${NC}"
+echo "     cd $TARGET_DIR && .ralph/run"
+echo ""
+echo "  4. ${BLUE}Check status anytime:${NC}"
+echo "     .ralph/status"
+echo ""
+echo -e "${BLUE}Documentation: ${NC}https://github.com/YOUR_USERNAME/enhanced-ralph-claude-code"

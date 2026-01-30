@@ -1,0 +1,36 @@
+# CLAUDE.md - Enhanced Ralph for Next.js
+
+## Project
+- **Name**: [Your Project Name]
+- **Description**: A Next.js application built with the Enhanced Ralph System.
+
+## Commands
+- **Install Dependencies**: `npm install`
+- **Run Development Server**: `npm run dev`
+- **Run Tests**: `npm run test`
+- **Run Linter**: `npm run lint`
+- **Run Type Checking**: `npm run typecheck`
+
+## Code Style
+- **Framework**: Next.js 14 (App Router)
+- **Language**: TypeScript 5.3 (strict mode)
+- **Styling**: Tailwind CSS
+- **State Management**: Zustand
+
+## Architecture & Patterns
+- **Directory Structure**:
+  - `/app`: App Router pages and layouts
+  - `/components`: React components
+  - `/lib`: Shared utilities and hooks
+  - `/app/api`: API routes
+- **Data Fetching**: Use React Server Components for data fetching where possible. Use SWR for client-side data fetching.
+
+## Production-Ready Mandates
+- **Security**: Validate all API inputs with Zod. Sanitize user-generated content.
+- **Error Handling**: Use Error Boundaries in React. Return structured JSON errors from API routes.
+- **Performance**: Use `next/image` for image optimization. Use `next/dynamic` for code splitting.
+
+## Verification Workflow
+1. `npm run lint` and `npm run typecheck` must pass.
+2. `npm run test` must pass.
+3. For UI changes, use the `dev-browser` skill to visually confirm changes.

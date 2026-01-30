@@ -1,0 +1,90 @@
+{
+  "//": "PRD (Product Requirements Document) for the Enhanced Ralph System",
+  "//": "This file defines the work to be done. Each user story should be a small, verifiable task.",
+
+  "project": "[Your Project Name]",
+  "branchName": "ralph/[feature-name-kebab-case]",
+  "description": "[A concise description of the feature or epic being implemented.]",
+
+  "//": "======================================================================",
+  "//": "== USER STORIES                                                   ==",
+  "//": "== Order is critical. Dependencies must come first.             ==",
+  "//": "== 1. Schema/DB -> 2. Backend/API -> 3. UI Components -> 4. Pages ==",
+  "//": "======================================================================",
+
+  "userStories": [
+    {
+      "//": "EXAMPLE 1: A good, small, verifiable database change.",
+      "id": "US-001",
+      "title": "Add 'priority' field to the 'tasks' table",
+      "description": "As a developer, I need to store a task's priority in the database so it can be persisted and queried.",
+      "acceptanceCriteria": [
+        "A 'priority' column of type string ('low', 'medium', 'high') is added to the 'tasks' table.",
+        "The column has a default value of 'medium'.",
+        "A new database migration is generated and runs successfully.",
+        "The Prisma client is updated to reflect the schema change.",
+        "Typecheck passes with zero errors."
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": "This must be done before any backend or UI work that uses the priority field."
+    },
+    {
+      "//": "EXAMPLE 2: A backend logic change that depends on the schema change above.",
+      "id": "US-002",
+      "title": "Create API endpoint to update task priority",
+      "description": "As a developer, I need an API endpoint to allow users to change a task's priority.",
+      "acceptanceCriteria": [
+        "A PATCH endpoint is created at '/api/tasks/[id]/priority'.",
+        "The endpoint accepts a JSON body with a 'priority' field.",
+        "Input is validated using Zod to ensure priority is one of 'low', 'medium', 'high'.",
+        "The correct task's priority is updated in the database.",
+        "The endpoint returns the updated task object.",
+        "Unit tests for the endpoint pass.",
+        "Typecheck passes with zero errors."
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "//": "EXAMPLE 3: A frontend component change that depends on the backend API.",
+      "id": "US-003",
+      "title": "Create priority selector component",
+      "description": "As a user, I want a dropdown to change a task's priority so I can manage my workload.",
+      "acceptanceCriteria": [
+        "A new React component 'PrioritySelector.tsx' is created.",
+        "The component displays a dropdown with 'Low', 'Medium', 'High' options.",
+        "When an option is selected, it calls the PATCH '/api/tasks/[id]/priority' endpoint.",
+        "The component displays a loading state while the request is in flight.",
+        "The component displays an error state if the API call fails.",
+        "Storybook stories for the component are created and pass.",
+        "Typecheck passes with zero errors.",
+        "Verify in browser using the dev-browser skill that the component renders and functions correctly in Storybook."
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "This component should be generic and reusable."
+    },
+    {
+      "//": "--------------------------------------------------------------------",
+      "//": "== HOW TO WRITE BAD USER STORIES (AVOID THESE)                  ==",
+      "//": "--------------------------------------------------------------------",
+      "id": "US-999-BAD",
+      "title": "Build the dashboard",
+      "description": "As a user, I want a dashboard.",
+      "acceptanceCriteria": [
+        "The dashboard should look good.",
+        "It should show all the important data.",
+        "It needs to work correctly."
+      ],
+      "//": "WHY THIS IS BAD:",
+      "//": "1. Too big: 'Build the dashboard' is an epic, not a story. It can't be done in one context window.",
+      "//": "2. Vague Criteria: 'look good', 'important data', 'work correctly' are not verifiable.",
+      "//": "3. No Dependencies: It doesn't specify what it depends on (schema, APIs, etc.).",
+      "priority": 999,
+      "passes": false,
+      "notes": "This is an example of a poorly written user story. Do not follow this format."
+    }
+  ]
+}

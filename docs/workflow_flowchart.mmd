@@ -1,0 +1,45 @@
+graph TD
+    subgraph "Phase 1: Human-Led Setup"
+        A[Start] --> B{Project Type?}
+        B -- "New Project" --> C["ralph init project-name"]
+        B -- "Existing Project" --> D["ralph fix --analyze"]
+        C --> E["Edit CLAUDE.md<br/>Project config, commands, patterns"]
+        D --> F["Assess Codebase<br/>Study architecture, document gotchas"]
+        F --> G["Edit CLAUDE.md<br/>Knowledge transfer document"]
+        E --> H["Edit prd.json<br/>Define user stories"]
+        G --> H
+        H --> I["ralph run"]
+    end
+
+    subgraph "Phase 2: AI Autonomous Loop"
+        I --> J["Read Context<br/>prd.json, progress.txt, CLAUDE.md"]
+        J --> K["Select Task<br/>Highest priority where passes: false"]
+        K --> L{"Task Found?"}
+        L -- "No" --> M["COMPLETE Signal"]
+        L -- "Yes" --> N["Enter Plan Mode<br/>Create step-by-step plan"]
+        N --> O["Implementation<br/>Write production-ready code"]
+        O --> P["Verification Gate 1<br/>Lint & Type Check"]
+        P -- "Fail" --> Q["Self-Correction<br/>Analyze, Debug, Fix"]
+        Q --> O
+        P -- "Pass" --> R["Verification Gate 2<br/>Run Test Suite"]
+        R -- "Fail" --> Q
+        R -- "Pass" --> S{"UI Change?"}
+        S -- "Yes" --> T["Verification Gate 3<br/>Browser Verification"]
+        T -- "Fail" --> Q
+        T -- "Pass" --> U["Update Memory<br/>Append to progress.txt"]
+        S -- "No" --> U
+        U --> V["Commit & Update State<br/>Git commit, set passes: true"]
+        V --> J
+    end
+
+    subgraph "Phase 3: Completion"
+        M --> W["All Tasks Done!<br/>Review & Merge Branch"]
+    end
+
+    style A fill:#E3F2FD,stroke:#1976D2
+    style C fill:#E8F5E9,stroke:#388E3C
+    style D fill:#FFF3E0,stroke:#F57C00
+    style I fill:#F3E5F5,stroke:#7B1FA2
+    style M fill:#E8F5E9,stroke:#388E3C
+    style Q fill:#FFEBEE,stroke:#D32F2F
+    style W fill:#E3F2FD,stroke:#1976D2

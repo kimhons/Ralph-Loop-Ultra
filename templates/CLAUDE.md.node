@@ -1,0 +1,28 @@
+# CLAUDE.md - Enhanced Ralph for Node.js
+
+## Project
+- **Name**: [Your Project Name]
+- **Description**: A Node.js application built with the Enhanced Ralph System.
+
+## Commands
+- **Install Dependencies**: `npm install`
+- **Run Application**: `npm start`
+- **Run Tests**: `npm test`
+- **Run Linter**: `npm run lint`
+
+## Code Style
+- **Language**: Node.js (LTS version)
+- **Framework**: [e.g., Express, NestJS]
+- **Module Format**: ES Modules (`import`/`export`)
+
+## Architecture & Patterns
+- **Dependency Management**: Use `package.json`.
+- **API Design**: Follow RESTful principles.
+
+## Production-Ready Mandates
+- **Security**: Use environment variables for secrets. Validate all API inputs with a library like Zod or Joi.
+- **Error Handling**: Use a centralized error handling middleware.
+
+## Verification Workflow
+1. `npm run lint` must pass.
+2. `npm test` must pass.

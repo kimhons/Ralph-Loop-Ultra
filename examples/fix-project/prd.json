@@ -1,0 +1,51 @@
+{
+  "project": "ShopLegacy",
+  "branchName": "ralph/fix-checkout-bugs",
+  "description": "Fix critical bugs in the checkout flow.",
+
+  "userStories": [
+    {
+      "id": "BUG-001",
+      "title": "Fix: Cart total does not update when item quantity changes",
+      "description": "As a user, when I change the quantity of an item in my cart, the total should update, but it does not.",
+      "acceptanceCriteria": [
+        "The `update_cart_item` view in `shop/views.py` correctly recalculates the cart total.",
+        "The AJAX handler in `static/js/cart.js` updates the displayed total on success.",
+        "A unit test is created to verify the total calculation.",
+        "Verify in browser that changing quantity updates the total."
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": "This is a high-priority bug affecting revenue."
+    },
+    {
+      "id": "BUG-002",
+      "title": "Fix: Checkout fails silently for guest users",
+      "description": "As a guest user, when I try to checkout, the page just reloads with no error message.",
+      "acceptanceCriteria": [
+        "The `checkout` view checks if the user is authenticated.",
+        "If not authenticated, the view redirects to the login page with a `?next=/checkout/` parameter.",
+        "A clear message is displayed to the user on the login page.",
+        "An end-to-end test is created for the guest checkout flow."
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "FEAT-003",
+      "title": "Complete: Add order confirmation email",
+      "description": "As a user, I should receive an email after placing an order, but this feature is incomplete.",
+      "acceptanceCriteria": [
+        "The `send_order_confirmation_email` function in `shop/emails.py` is fully implemented.",
+        "The function uses Django's `send_mail` utility.",
+        "The email includes the order number, items, and total.",
+        "The function is called after a successful payment in `shop/views.py`.",
+        "A unit test mocks `send_mail` and verifies it is called with correct arguments."
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "The function signature and template already exist but are empty."
+    }
+  ]
+}

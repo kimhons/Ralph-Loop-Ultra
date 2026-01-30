@@ -1,0 +1,92 @@
+# CLAUDE.md - Enhanced Ralph Configuration (Project Fix/Completion)
+
+# ----------------------------------------------------------------------
+# SECTION 1: PROJECT CONTEXT & GOALS
+# ----------------------------------------------------------------------
+# This section is CRITICAL for existing projects. Be extremely detailed.
+
+## Project
+- **Name**: [Your Project Name]
+- **Description**: [One-sentence description of the application, e.g., "An existing Python/Django application for managing inventory."]
+
+## Core Objective
+- [Describe the goal of this intervention, e.g., "To fix all known bugs in the user authentication flow and complete the partially-implemented reporting feature."]
+
+# ----------------------------------------------------------------------
+# SECTION 2: COMMANDS & WORKFLOW
+# ----------------------------------------------------------------------
+# Exact, runnable commands for the agent to use. Verify these locally.
+
+## Commands
+- **Install Dependencies**: [e.g., `pip install -r requirements.txt`]
+- **Run Development Server**: [e.g., `python manage.py runserver`]
+- **Run Tests**: [e.g., `pytest`]
+- **Run Linter**: [e.g., `ruff check .`]
+- **Run Type Checking**: [e.g., `mypy .`]
+- **Run Database Migrations**: [e.g., `python manage.py migrate`]
+
+# ----------------------------------------------------------------------
+# SECTION 3: CODE STYLE & CONVENTIONS
+# ----------------------------------------------------------------------
+# Document the EXISTING style. Do not introduce new styles.
+
+## Code Style
+- **Frameworks**: [e.g., Django 4.2, Python 3.11]
+- **Language**: [e.g., Python 3.11]
+- **Styling**: [e.g., Bootstrap 4, custom CSS in `static/css`]
+- **Module Format**: [e.g., Standard Python imports]
+- **File Naming**: [e.g., `snake_case.py`]
+
+# ----------------------------------------------------------------------
+# SECTION 4: ARCHITECTURE & PATTERNS
+# ----------------------------------------------------------------------
+# Document the EXISTING architecture. This is a knowledge transfer.
+
+## Directory Structure
+- `/[app_name]/models.py`: Django models
+- `/[app_name]/views.py`: View functions/classes
+- `/[app_name]/urls.py`: URL routing
+- `/templates`: Django templates
+- `/static`: CSS, JS, and image files
+
+## Key Patterns
+- **Data Access**: [e.g., "Uses the standard Django ORM. All database queries are in `views.py`."]
+- **Authentication**: [e.g., "Uses Django's built-in session authentication. The `login_required` decorator is used on sensitive views."]
+- **API**: [e.g., "A small REST API exists using Django Rest Framework in the `api/` app."]
+
+# ----------------------------------------------------------------------
+# SECTION 5: PRODUCTION-READY MANDATES
+# ----------------------------------------------------------------------
+# Enforce quality standards for all new and modified code.
+
+## Security
+- **Input Validation**: All form data must be validated using Django Forms.
+- **SQL Injection**: Use the Django ORM for all database queries. Do not use raw SQL.
+- **Cross-Site Scripting (XSS)**: Django templates auto-escape content by default. Do not use the `|safe` filter without sanitization.
+
+## Error Handling
+- **Error Pages**: Custom 404 and 500 error pages are configured in the root `urls.py`.
+- **Logging**: The project is configured to log errors to the console. Use the standard `logging` module.
+
+# ----------------------------------------------------------------------
+# SECTION 6: VERIFICATION & QUALITY GATES
+# ----------------------------------------------------------------------
+# How the agent proves its fixes are correct.
+
+## Verification Workflow
+1.  **Static Analysis First**: `ruff check .` and `mypy .` must pass with zero errors.
+2.  **Tests Second**: `pytest` must pass with 100% success. If tests are failing at the start, the first goal is to get them passing.
+3.  **Browser Verification Last**: For any UI change, you must use the `dev-browser` skill to:
+    *   Navigate to the relevant page.
+    *   Reproduce the bug, then verify the fix.
+    *   Visually confirm it matches the acceptance criteria.
+
+# ----------------------------------------------------------------------
+# SECTION 7: IMPORTANT NOTES & GOTCHAS
+# ----------------------------------------------------------------------
+# This is the most important section for existing projects.
+
+## Critical Reminders
+- **Legacy User Model**: The project uses a custom User model (`accounts.User`). Do not use Django's default `auth.User`.
+- **Payment Gateway Quirks**: The `process_payment` function has a known race condition. A `FIXME` comment is in the code. Be aware of this when working on payment-related tasks.
+- **Do Not Modify**: The file `/utils/legacy_importer.py` is used for a one-time data import and should not be changed.

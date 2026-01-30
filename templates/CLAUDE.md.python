@@ -1,0 +1,29 @@
+# CLAUDE.md - Enhanced Ralph for Python
+
+## Project
+- **Name**: [Your Project Name]
+- **Description**: A Python application built with the Enhanced Ralph System.
+
+## Commands
+- **Install Dependencies**: `pip install -r requirements.txt`
+- **Run Application**: `python main.py`
+- **Run Tests**: `pytest`
+- **Run Linter**: `ruff check .`
+- **Run Type Checking**: `mypy .`
+
+## Code Style
+- **Language**: Python 3.11
+- **Framework**: [e.g., FastAPI, Flask, Django]
+- **Formatting**: Black
+
+## Architecture & Patterns
+- **Dependency Management**: Use `requirements.txt` or `pyproject.toml`.
+- **Testing**: Use `pytest` for unit and integration tests.
+
+## Production-Ready Mandates
+- **Security**: Use environment variables for secrets. Validate all inputs.
+- **Error Handling**: Use try/except blocks for robust error handling. Use a structured logger.
+
+## Verification Workflow
+1. `ruff check .` and `mypy .` must pass.
+2. `pytest` must pass.

@@ -1,0 +1,104 @@
+# CLAUDE.md - Enhanced Ralph Configuration
+
+# ----------------------------------------------------------------------
+# SECTION 1: PROJECT CONTEXT & GOALS
+# ----------------------------------------------------------------------
+# High-level overview of the project. This is the first thing the agent reads.
+
+## Project
+- **Name**: [Your Project Name]
+- **Description**: [One-sentence description of the application, e.g., "A Next.js e-commerce app with Stripe integration and a Prisma backend."]
+
+## Core Objective
+- [Describe the primary business or user goal of the current development sprint, e.g., "To build a fully functional product review system to increase user engagement and provide social proof."]
+
+# ----------------------------------------------------------------------
+# SECTION 2: COMMANDS & WORKFLOW
+# ----------------------------------------------------------------------
+# Exact, runnable commands for the agent to use. No ambiguity.
+
+## Commands
+- **Install Dependencies**: npm install
+- **Run Development Server**: npm run dev
+- **Run Tests (Unit & Integration)**: npm run test
+- **Run End-to-End Tests**: npm run test:e2e
+- **Run Linter**: npm run lint
+- **Run Type Checking**: npm run typecheck
+- **Run Database Migrations**: npm run db:migrate
+
+# ----------------------------------------------------------------------
+# SECTION 3: CODE STYLE & CONVENTIONS
+# ----------------------------------------------------------------------
+# Specific, enforceable rules for code quality and consistency.
+
+## Code Style
+- **Frameworks**: [e.g., Next.js 14 with App Router, NestJS 10]
+- **Language**: [e.g., TypeScript 5.3 (strict mode)]
+- **Styling**: [e.g., Tailwind CSS, CSS-in-JS with styled-components]
+- **State Management**: [e.g., Zustand, Redux Toolkit]
+- **Module Format**: Use ES Modules (`import`/`export`), not CommonJS (`require`).
+- **Exports**: Prefer named exports over default exports.
+- **File Naming**: [e.g., `kebab-case.ts`, `PascalCase.tsx` for components]
+
+# ----------------------------------------------------------------------
+# SECTION 4: ARCHITECTURE & PATTERNS
+# ----------------------------------------------------------------------
+# Key architectural decisions and established patterns for the agent to follow.
+
+## Directory Structure
+- `/app`: Next.js App Router pages and layouts
+- `/components/ui`: Reusable, stateless UI components (e.g., Button, Input)
+- `/components/features`: Composite components that compose UI components for a specific feature
+- `/lib`: Shared utilities, hooks, and configuration
+- `/prisma`: Database schema and migrations
+- `/app/api`: API routes and server-side logic
+
+## Key Patterns
+- **Data Fetching**: [e.g., "Use React Query for all server-state management. Do not fetch data directly in components."]
+- **API Design**: [e.g., "Follow RESTful principles for all API endpoints. Use Zod for request validation."]
+- **Component Design**: [e.g., "Separate container components (data-aware) from presentational components (data-agnostic)."]
+
+# ----------------------------------------------------------------------
+# SECTION 5: PRODUCTION-READY MANDATES
+# ----------------------------------------------------------------------
+# Non-negotiable rules for ensuring code is secure, robust, and performant.
+
+## Security
+- **Input Validation**: ALL user-provided data must be validated on the server-side using Zod before processing.
+- **Authentication**: [e.g., "All protected routes must use the `withAuth` middleware."]
+- **Environment Variables**: NEVER commit `.env` files. Use `process.env` to access secrets.
+- **Cross-Site Scripting (XSS)**: [e.g., "Ensure all user-generated content is sanitized before rendering. Use a library like `dompurify`."]
+
+## Error Handling
+- **API Errors**: API routes must return consistent, structured JSON error responses (e.g., `{ success: false, error: { message: '...' } }`).
+- **Client-Side Errors**: Use React Error Boundaries to prevent UI crashes. Display user-friendly error messages.
+- **Logging**: [e.g., "Use the `logger` utility in `/lib/logger.ts` for all server-side logging."]
+
+## Performance
+- **Image Optimization**: Use the Next.js `<Image>` component for all images to ensure automatic optimization.
+- **Code Splitting**: Leverage Next.js dynamic imports (`next/dynamic`) for large components that are not needed on initial page load.
+- **Database Queries**: [e.g., "Avoid N+1 query problems. Use Prisma's `include` or `select` options to fetch related data efficiently."]
+
+# ----------------------------------------------------------------------
+# SECTION 6: VERIFICATION & QUALITY GATES
+# ----------------------------------------------------------------------
+# How the agent proves its work is correct and complete.
+
+## Verification Workflow
+1.  **Static Analysis First**: `npm run lint` and `npm run typecheck` must pass with zero errors.
+2.  **Tests Second**: `npm run test` must pass with 100% success.
+3.  **Browser Verification Last**: For any UI change, you must use the `dev-browser` skill to:
+    *   Navigate to the relevant page.
+    *   Interact with the new feature.
+    *   Visually confirm it matches the acceptance criteria.
+    *   Take a screenshot and include the path in the `progress.txt` log.
+
+# ----------------------------------------------------------------------
+# SECTION 7: IMPORTANT NOTES & GOTCHAS
+# ----------------------------------------------------------------------
+# Project-specific quirks, warnings, and critical information.
+
+## Critical Reminders
+- **Stripe Webhooks**: The webhook handler in `/app/api/webhooks/stripe` MUST validate the incoming request signature. This is a security-critical step.
+- **Authentication Flow**: See `@docs/authentication.md` for a detailed explanation of the authentication and session management flow.
+- **Do Not Modify**: The file `/lib/legacy-api.js` is a temporary bridge to an old system and should NOT be modified. All new development should use the new API patterns.
