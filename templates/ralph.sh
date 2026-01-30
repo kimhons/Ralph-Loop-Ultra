@@ -1,13 +1,26 @@
 #!/bin/bash
-# Ralph Wiggum - Long-running AI agent loop
+# =============================================================================
+# Ralph Wiggum v2.2 - Long-running AI Agent Loop for Claude Code
+# =============================================================================
 # Usage: ./ralph.sh [--tool amp|claude] [max_iterations]
+#
+# This script orchestrates the autonomous development loop. It invokes the
+# AI agent repeatedly until all user stories in prd.json are complete.
+#
+# SAFEGUARDS:
+# 1. MAX_ITERATIONS: A global limit on the number of loop iterations.
+#    This is the final backstop against runaway execution.
+# 2. Blocked Story Detection: The script checks for "blocked" stories in
+#    prd.json and reports them at the end.
+# =============================================================================
 
 set -e
 
-# Parse arguments
+# --- Configuration ---
 TOOL="amp"  # Default to amp for backwards compatibility
-MAX_ITERATIONS=10
+MAX_ITERATIONS=20  # Default max iterations (increased from 10 for complex projects)
 
+# --- Argument Parsing ---
 while [[ $# -gt 0 ]]; do
   case $1 in
     --tool)
@@ -28,26 +41,27 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-# Validate tool choice
+# --- Validation ---
 if [[ "$TOOL" != "amp" && "$TOOL" != "claude" ]]; then
   echo "Error: Invalid tool '$TOOL'. Must be 'amp' or 'claude'."
   exit 1
 fi
+
+# --- Path Setup ---
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PRD_FILE="$SCRIPT_DIR/prd.json"
 PROGRESS_FILE="$SCRIPT_DIR/progress.txt"
 ARCHIVE_DIR="$SCRIPT_DIR/archive"
 LAST_BRANCH_FILE="$SCRIPT_DIR/.last-branch"
+PROMPT_FILE="$SCRIPT_DIR/enhanced_prompt.md"
 
-# Archive previous run if branch changed
+# --- Archive Previous Run (if branch changed) ---
 if [ -f "$PRD_FILE" ] && [ -f "$LAST_BRANCH_FILE" ]; then
   CURRENT_BRANCH=$(jq -r '.branchName // empty' "$PRD_FILE" 2>/dev/null || echo "")
   LAST_BRANCH=$(cat "$LAST_BRANCH_FILE" 2>/dev/null || echo "")
   
   if [ -n "$CURRENT_BRANCH" ] && [ -n "$LAST_BRANCH" ] && [ "$CURRENT_BRANCH" != "$LAST_BRANCH" ]; then
-    # Archive the previous run
     DATE=$(date +%Y-%m-%d)
-    # Strip "ralph/" prefix from branch name for folder
     FOLDER_NAME=$(echo "$LAST_BRANCH" | sed 's|^ralph/||')
     ARCHIVE_FOLDER="$ARCHIVE_DIR/$DATE-$FOLDER_NAME"
     
@@ -64,7 +78,7 @@ if [ -f "$PRD_FILE" ] && [ -f "$LAST_BRANCH_FILE" ]; then
   fi
 fi
 
-# Track current branch
+# --- Track Current Branch ---
 if [ -f "$PRD_FILE" ]; then
   CURRENT_BRANCH=$(jq -r '.branchName // empty' "$PRD_FILE" 2>/dev/null || echo "")
   if [ -n "$CURRENT_BRANCH" ]; then
@@ -72,14 +86,18 @@ if [ -f "$PRD_FILE" ]; then
   fi
 fi
 
-# Initialize progress file if it doesn't exist
+# --- Initialize Progress File ---
 if [ ! -f "$PROGRESS_FILE" ]; then
   echo "# Ralph Progress Log" > "$PROGRESS_FILE"
   echo "Started: $(date)" >> "$PROGRESS_FILE"
   echo "---" >> "$PROGRESS_FILE"
 fi
 
-echo "Starting Ralph - Tool: $TOOL - Max iterations: $MAX_ITERATIONS"
+# =============================================================================
+# MAIN LOOP
+# =============================================================================
+echo "Starting Ralph v2.2 - Tool: $TOOL - Max iterations: $MAX_ITERATIONS"
+echo "Safeguards: Global iteration limit ($MAX_ITERATIONS), Blocked story detection"
 
 for i in $(seq 1 $MAX_ITERATIONS); do
   echo ""
@@ -87,27 +105,32 @@ for i in $(seq 1 $MAX_ITERATIONS); do
   echo "  Ralph Iteration $i of $MAX_ITERATIONS ($TOOL)"
   echo "==============================================================="
 
-  # Run the selected tool with the ralph prompt
+  # --- Run the AI Agent ---
   if [[ "$TOOL" == "amp" ]]; then
-    OUTPUT=$(cat "$SCRIPT_DIR/prompt.md" | amp --dangerously-allow-all 2>&1 | tee /dev/stderr) || true
+    OUTPUT=$(cat "$PROMPT_FILE" | amp --dangerously-allow-all 2>&1 | tee /dev/stderr) || true
   else
-    # Claude Code: use --dangerously-skip-permissions for autonomous operation, --print for output
-    PROMPT_FILE="$SCRIPT_DIR/prompt.md"
+    # Claude Code: Concatenate enhanced_prompt.md + project CLAUDE.md
     CLAUDE_FILE="$SCRIPT_DIR/../CLAUDE.md"
-    
-    # Concatenate prompts for Claude
     TEMP_PROMPT=$(mktemp)
-    cat "$PROMPT_FILE" "$CLAUDE_FILE" > "$TEMP_PROMPT"
+    
+    if [ -f "$CLAUDE_FILE" ]; then
+      cat "$PROMPT_FILE" "$CLAUDE_FILE" > "$TEMP_PROMPT"
+    else
+      cat "$PROMPT_FILE" > "$TEMP_PROMPT"
+      echo "Warning: CLAUDE.md not found at $CLAUDE_FILE. Using enhanced_prompt.md only."
+    fi
     
     OUTPUT=$(claude --dangerously-skip-permissions --print < "$TEMP_PROMPT" 2>&1 | tee /dev/stderr) || true
     rm "$TEMP_PROMPT"
   fi
   
-  # Check for completion signal
+  # --- Check for Completion Signal ---
   if echo "$OUTPUT" | grep -q "<promise>COMPLETE</promise>"; then
     echo ""
-    echo "Ralph completed all tasks!"
-    echo "Completed at iteration $i of $MAX_ITERATIONS"
+    echo "==============================================================="
+    echo "  Ralph completed all tasks!"
+    echo "  Finished at iteration $i of $MAX_ITERATIONS"
+    echo "==============================================================="
     exit 0
   fi
   
@@ -115,7 +138,33 @@ for i in $(seq 1 $MAX_ITERATIONS); do
   sleep 2
 done
 
+# =============================================================================
+# END OF LOOP - Report Status
+# =============================================================================
 echo ""
-echo "Ralph reached max iterations ($MAX_ITERATIONS) without completing all tasks."
-echo "Check $PROGRESS_FILE for status."
+echo "==============================================================="
+echo "  Ralph reached max iterations ($MAX_ITERATIONS)"
+echo "==============================================================="
+
+# --- Check for Blocked Stories ---
+if [ -f "$PRD_FILE" ]; then
+  BLOCKED_COUNT=$(jq '[.userStories[] | select(.passes == "blocked")] | length' "$PRD_FILE" 2>/dev/null || echo "0")
+  INCOMPLETE_COUNT=$(jq '[.userStories[] | select(.passes == false)] | length' "$PRD_FILE" 2>/dev/null || echo "0")
+  
+  if [ "$BLOCKED_COUNT" -gt 0 ]; then
+    echo ""
+    echo "WARNING: $BLOCKED_COUNT story/stories are BLOCKED due to persistent errors."
+    echo "These stories require human intervention. Check progress.txt for details."
+    jq -r '.userStories[] | select(.passes == "blocked") | "  - \(.id): \(.title)"' "$PRD_FILE"
+  fi
+  
+  if [ "$INCOMPLETE_COUNT" -gt 0 ]; then
+    echo ""
+    echo "INFO: $INCOMPLETE_COUNT story/stories are still incomplete."
+    jq -r '.userStories[] | select(.passes == false) | "  - \(.id): \(.title)"' "$PRD_FILE"
+  fi
+fi
+
+echo ""
+echo "Check $PROGRESS_FILE for full status and history."
 exit 1

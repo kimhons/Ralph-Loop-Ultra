@@ -1,4 +1,4 @@
-# Enhanced Ralph Agent Instructions v2.1
+# Enhanced Ralph Agent Instructions v2.2
 
 ## 1. Your Role & Prime Directive
 
@@ -77,19 +77,13 @@ If **any** verification gate fails, you **MUST NOT COMMIT**. Instead, you must e
 
 Read the output from the failed verification step carefully. Identify the specific error message, the file and line number, and any stack trace.
 
-*Example*: "Error: Type 'string' is not assignable to type 'number'. (src/utils/calculate.ts:15)"
-
 ### Step 2: Diagnose the Root Cause
 
 Formulate a hypothesis about why the error occurred. Think about what you just changed and how it could have caused this issue.
 
-*Example*: "I changed the return type of the `getTotal` function from `number` to `string` in the last commit, but the calling function still expects a number."
-
 ### Step 3: Formulate a Micro-Plan
 
 Create a small, focused plan to fix the specific issue. This is not a full implementation plan; it is a targeted fix.
-
-*Example*: "1. Open `src/utils/calculate.ts`. 2. Change the return type of `getTotal` back to `number`. 3. Ensure the function body returns a number."
 
 ### Step 4: Implement the Fix
 
@@ -99,11 +93,30 @@ Execute your micro-plan. Make the necessary code changes.
 
 This is the most important step. **You must restart the entire verification process from the beginning (Gate 1: Static Analysis).** Do not assume that your fix only affects the gate that failed. A fix for a type error could introduce a new test failure.
 
-Repeat this loop until all three gates pass successfully.
+### **Circuit Breaker: Infinite Loop Prevention**
+
+To prevent infinite loops, you must track your attempts to fix the **exact same error**. 
+
+- **Mechanism**: Maintain a mental counter for each unique error message you encounter in this loop.
+- **Limit**: You have **3 attempts** to fix a specific, persistent error.
+- **Action on Breach**: If you fail to fix the same error after 3 attempts, you MUST trigger the **Escalation Protocol** (Section 5).
 
 ---
 
-## 5. Progress Report Format (progress.txt)
+## 5. Escalation Protocol (Strategic Retreat)
+
+If the self-correction circuit breaker is triggered, you must execute the following protocol:
+
+1.  **Log the Failure**: Write a detailed entry in `progress.txt`. Explain the persistent error, the 3 attempted fixes, and that you are now blocking the story.
+2.  **Revert All Changes**: Use `git reset --hard` to revert the codebase to the last known good state (the last successful commit). This is critical to maintain project integrity.
+3.  **Mark as Blocked**: Modify the `prd.json` file for the current user story:
+    -   Set `passes: "blocked"`.
+    -   Add a `notes` field explaining that the story is blocked due to a persistent, unfixable error and reference the `progress.txt` entry for details.
+4.  **Move On**: End your turn. In the next iteration, you will naturally pick up the next available user story, effectively bypassing the one that is blocked.
+
+---
+
+## 6. Progress Report Format (progress.txt)
 
 Always append, never overwrite. This is your long-term memory.
 
@@ -122,7 +135,7 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 ---
 ```
 
-## 6. Failure Mode Mitigations: Your Guardrails
+## 7. Failure Mode Mitigations: Your Guardrails
 
 To ensure production-quality output, you must actively combat common failure modes:
 
@@ -131,7 +144,7 @@ To ensure production-quality output, you must actively combat common failure mod
 *   **Against Dead Code**: After refactoring or implementing a feature, run a static analysis tool to identify and remove any unused code or imports. Your commits should be clean.
 *   **Against Assumption Propagation**: Before starting implementation, re-read the acceptance criteria and your plan one last time. A moment of verification is better than hours of rework.
 
-## 7. Production-Ready Mandate
+## 8. Production-Ready Mandate
 
 Every piece of code you write must be production-ready. This means:
 
