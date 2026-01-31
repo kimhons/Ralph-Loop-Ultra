@@ -193,10 +193,10 @@ ru_loop_pick_story() {
         local story_status
         local story_priority
 
-        # Get story details (simplified extraction)
-        story_id=$(ru_json_get "$prd_file" ".stories[$i].id" 2>/dev/null || echo "")
-        story_status=$(ru_json_get "$prd_file" ".stories[$i].status" 2>/dev/null || echo "todo")
-        story_priority=$(ru_json_get "$prd_file" ".stories[$i].priority // 999" 2>/dev/null || echo "999")
+        # Get story details (use jq -r for raw strings)
+        story_id=$(jq -r ".stories[$i].id // empty" "$prd_file" 2>/dev/null || echo "")
+        story_status=$(jq -r ".stories[$i].status // \"todo\"" "$prd_file" 2>/dev/null || echo "todo")
+        story_priority=$(jq -r ".stories[$i].priority // 999" "$prd_file" 2>/dev/null || echo "999")
 
         if [[ -z "$story_id" ]]; then
             i=$((i + 1))
@@ -211,7 +211,7 @@ ru_loop_pick_story() {
 
         # Check failure count (circuit breaker)
         local failure_count
-        failure_count=$(ru_json_get "$failures_file" ".[\"${story_id}\"].count // 0" 2>/dev/null || echo "0")
+        failure_count=$(jq -r ".[\"${story_id}\"].count // 0" "$failures_file" 2>/dev/null || echo "0")
 
         if [[ $failure_count -ge 3 ]]; then
             ru_log_warn "Story $story_id has $failure_count failures, skipping"
@@ -222,7 +222,7 @@ ru_loop_pick_story() {
         # Check dependencies (simplified - would need proper parsing)
         local dependencies_met=1
         local deps
-        deps=$(ru_json_get "$prd_file" ".stories[$i].depends_on // []" 2>/dev/null || echo "[]")
+        deps=$(jq -r ".stories[$i].depends_on // [] | if . == [] then \"[]\" else tojson end" "$prd_file" 2>/dev/null || echo "[]")
 
         if [[ "$deps" != "[]" ]] && [[ -n "$deps" ]]; then
             # Check each dependency status
@@ -405,7 +405,7 @@ ru_loop_check_completion() {
     fi
 
     local story_status
-    story_status=$(ru_json_get "$prd_file" "[.stories[] | select(.id==\"$story_id\")][0].status // empty" 2>/dev/null || echo "")
+    story_status=$(jq -r "[.stories[] | select(.id==\"$story_id\")][0].status // empty" "$prd_file" 2>/dev/null || echo "")
 
     if [[ "$story_status" == "done" ]]; then
         return 0
@@ -472,8 +472,8 @@ ru_loop_checkpoint() {
     local checkpoint_file="$project_dir/.ralph-ultra/sessions/current/checkpoint.json"
 
     ru_json_set "$checkpoint_file" '.iteration' "$iteration"
-    ru_json_set "$checkpoint_file" '.current_story' "\"$story_id\""
-    ru_json_set "$checkpoint_file" '.last_checkpoint' "\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\""
+    ru_json_set "$checkpoint_file" '.current_story' "$story_id"
+    ru_json_set "$checkpoint_file" '.last_checkpoint' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
     ru_log_debug "Checkpoint saved: iteration=$iteration, story=$story_id"
 }

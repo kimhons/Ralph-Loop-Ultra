@@ -266,27 +266,27 @@ ru_security_banner() {
 # Blocked command patterns (used by validate_cmd in sandbox/standard modes)
 # These use regex, NOT substring matching
 _RU_SECURITY_BLOCKED_PATTERNS=(
-    '^rm\s+(-[rRf]+\s+)*/'                    # rm -rf /
-    '^rm\s+(-[rRf]+\s+)*~'                    # rm -rf ~
-    '^rm\s+(-[rRf]+\s+)*\$HOME'               # rm -rf $HOME
-    '>\s*/dev/sd[a-z]'                         # write to raw disk
-    '>\s*/dev/nvme'                            # write to NVMe
+    '^rm[[:space:]]+(-[rRf]+[[:space:]]+)*/'   # rm -rf /
+    '^rm[[:space:]]+(-[rRf]+[[:space:]]+)*~'   # rm -rf ~
+    '^rm[[:space:]]+(-[rRf]+[[:space:]]+)*\$HOME' # rm -rf $HOME
+    '>[[:space:]]*/dev/sd[a-z]'                # write to raw disk
+    '>[[:space:]]*/dev/nvme'                   # write to NVMe
     'mkfs\.'                                   # format filesystem
-    'dd\s+.*of=/dev/'                          # dd to device
+    'dd[[:space:]]+.*of=/dev/'                 # dd to device
     ':\(\)\{.*\}.*:'                           # fork bomb variants
-    'chmod\s+(-R\s+)?777\s+/'                  # chmod 777 /
-    'curl.*\|\s*(ba)?sh'                       # curl pipe to shell
-    'wget.*\|\s*(ba)?sh'                       # wget pipe to shell
-    'python[23]?\s+-c.*os\.system'             # python system exec
-    'eval\s+'                                  # eval usage
-    '\bsudo\s+'                                # sudo usage (in sandbox/standard)
-    '^>\s*/etc/'                               # write to /etc
-    '^>\s*/usr/'                               # write to /usr
-    '^>\s*/bin/'                               # write to /bin
-    '^>\s*/sbin/'                              # write to /sbin
-    '^>\s*/boot/'                              # write to /boot
-    'nc\s+.*-e'                                # netcat with exec
-    'nc\s+.*-c'                                # netcat with command
+    'chmod[[:space:]]+(-R[[:space:]]+)?777[[:space:]]+/' # chmod 777 /
+    'curl.*\|[[:space:]]*(ba)?sh'              # curl pipe to shell
+    'wget.*\|[[:space:]]*(ba)?sh'              # wget pipe to shell
+    'python[23]?[[:space:]]+-c.*os\.system'    # python system exec
+    'eval[[:space:]]+'                         # eval usage
+    '(^|[[:space:]])sudo[[:space:]]+'          # sudo usage (in sandbox/standard)
+    '^>[[:space:]]*/etc/'                      # write to /etc
+    '^>[[:space:]]*/usr/'                      # write to /usr
+    '^>[[:space:]]*/bin/'                      # write to /bin
+    '^>[[:space:]]*/sbin/'                     # write to /sbin
+    '^>[[:space:]]*/boot/'                     # write to /boot
+    'nc[[:space:]]+.*-e'                       # netcat with exec
+    'nc[[:space:]]+.*-c'                       # netcat with command
     '/dev/tcp/.*exec'                          # bash reverse shell
     'awk.*system'                              # awk system calls
     'perl.*system'                             # perl system calls
@@ -297,67 +297,67 @@ _RU_SECURITY_BLOCKED_PATTERNS=(
 # Allowed commands in standard mode (allowlist approach)
 _RU_SECURITY_ALLOWED_PATTERNS=(
     # Package managers - build/test/install only
-    '^(npm|yarn|pnpm|bun)\s+(run|test|install|build|lint|start|dev|ci)'
-    '^(pip|poetry|pdm|uv)\s+(install|run|test)'
+    '^(npm|yarn|pnpm|bun)[[:space:]]+(run|test|install|build|lint|start|dev|ci)'
+    '^(pip|poetry|pdm|uv)[[:space:]]+(install|run|test)'
     '^pytest'
-    '^python[23]?\s+-m\s+(pytest|unittest|mypy|black|ruff|flake8|pylint)'
-    '^cargo\s+(build|test|check|clippy|fmt|run)'
-    '^go\s+(build|test|vet|fmt|run)'
-    '^flutter\s+(test|build|analyze|run)'
-    '^dart\s+(analyze|test|format)'
-    '^mvn\s+(test|compile|package|verify)'
-    '^gradle\s+(test|build|check)'
+    '^python[23]?[[:space:]]+-m[[:space:]]+(pytest|unittest|mypy|black|ruff|flake8|pylint)'
+    '^cargo[[:space:]]+(build|test|check|clippy|fmt|run)'
+    '^go[[:space:]]+(build|test|vet|fmt|run)'
+    '^flutter[[:space:]]+(test|build|analyze|run)'
+    '^dart[[:space:]]+(analyze|test|format)'
+    '^mvn[[:space:]]+(test|compile|package|verify)'
+    '^gradle[[:space:]]+(test|build|check)'
 
     # Version control (safe operations only)
-    '^git\s+(add|commit|push|pull|fetch|status|diff|log|branch|checkout|merge|rebase|stash|tag|show|remote)'
-    '^gh\s+(pr|issue|repo|auth|status)'
+    '^git[[:space:]]+(add|commit|push|pull|fetch|status|diff|log|branch|checkout|merge|rebase|stash|tag|show|remote)'
+    '^gh[[:space:]]+(pr|issue|repo|auth|status)'
 
     # Linters and formatters
-    '^(eslint|prettier|tsc|biome|rome)\s+'
-    '^(ruff|black|mypy|flake8|pylint)\s+'
-    '^(rustfmt|clippy)\s+'
-    '^(gofmt|golint|go-vet)\s+'
+    '^(eslint|prettier|tsc|biome|rome)[[:space:]]+'
+    '^(ruff|black|mypy|flake8|pylint)[[:space:]]+'
+    '^(rustfmt|clippy)[[:space:]]+'
+    '^(gofmt|golint|go-vet)[[:space:]]+'
 
     # File operations (read-only and safe write)
-    '^(ls|cat|head|tail|wc|sort|uniq|grep|find|echo|printf|true|false)\s+'
-    '^(less|more|file|stat|du|df)\s+'
-    '^mkdir\s+(-p\s+)?[^/]'                    # mkdir but not at root
-    '^cp\s+(-[rRv]+\s+)?[^/]'                  # cp but not from/to root
-    '^mv\s+[^/]'                               # mv but not from/to root
-    '^touch\s+[^/]'                            # touch but not at root
-    '^chmod\s+[0-7]{3}\s+[^/]'                 # chmod with explicit perms, not root
-    '^chown\s+[^/]'                            # chown but not root
+    '^(ls|cat|head|tail|wc|sort|uniq|grep|find|echo|printf|true|false)[[:space:]]+'
+    '^(less|more|file|stat|du|df)[[:space:]]+'
+    '^mkdir[[:space:]]+(-p[[:space:]]+)?[^/]'   # mkdir but not at root
+    '^cp[[:space:]]+(-[rRv]+[[:space:]]+)?[^/]' # cp but not from/to root
+    '^mv[[:space:]]+[^/]'                       # mv but not from/to root
+    '^touch[[:space:]]+[^/]'                    # touch but not at root
+    '^chmod[[:space:]]+[0-7]{3}[[:space:]]+[^/]' # chmod with explicit perms, not root
+    '^chown[[:space:]]+[^/]'                    # chown but not root
 
     # Text processing
-    '^(sed|awk|cut|tr|paste|join|diff|patch)\s+'
-    '^jq\s+'
-    '^yq\s+'
+    '^(sed|awk|cut|tr|paste|join|diff|patch)[[:space:]]+'
+    '^jq[[:space:]]+'
+    '^yq[[:space:]]+'
 
     # Build tools
-    '^make\s+(test|build|clean|all)'
-    '^cmake\s+'
-    '^ninja\s+'
+    '^make[[:space:]]+(test|build|clean|all)'
+    '^cmake[[:space:]]+'
+    '^ninja[[:space:]]+'
 
     # Docker (inspect/list only, no exec/run)
-    '^docker\s+(ps|images|inspect|logs|build|compose\s+up)'
-    '^docker-compose\s+(up|down|ps|logs)'
+    '^docker[[:space:]]+(ps|images|inspect|logs|build|compose[[:space:]]+up)'
+    '^docker-compose[[:space:]]+(up|down|ps|logs)'
 
     # Cloud CLIs (read operations)
-    '^(aws|gcloud|az)\s+(list|describe|get|show)'
+    '^(aws|gcloud|az)[[:space:]]+(list|describe|get|show)'
 
     # Misc safe tools
-    '^(curl|wget)\s+[^|]*$'                    # curl/wget without pipe
-    '^env\s+'
-    '^printenv\s+'
-    '^date\s+'
-    '^time\s+'
-    '^which\s+'
-    '^whereis\s+'
+    '^(curl|wget)[[:space:]]+[^|]*$'            # curl/wget without pipe
+    '^env[[:space:]]+'
+    '^printenv[[:space:]]+'
+    '^date[[:space:]]+'
+    '^time[[:space:]]+'
+    '^which[[:space:]]+'
+    '^whereis[[:space:]]+'
     '^pwd$'
-    '^cd\s+'
-    '^sleep\s+'
-    '^basename\s+'
-    '^dirname\s+'
+    '^cd[[:space:]]+'
+    '^sleep[[:space:]]+'
+    '^basename[[:space:]]+'
+    '^dirname[[:space:]]+'
 )
 
 # Export all functions for subshells

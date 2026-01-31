@@ -15,13 +15,16 @@ source "$SCRIPT_DIR/json.sh"
 RU_LOG_LEVEL="${RU_LOG_LEVEL:-info}"  # debug, info, warn, error
 RU_LOG_FILE=""  # Set by ru_log_init
 
-# Log level priorities (for filtering)
-declare -A _RU_LOG_PRIORITIES=(
-    [debug]=0
-    [info]=1
-    [warn]=2
-    [error]=3
-)
+# Log level priority lookup (bash 3.2 compatible, no declare -A)
+_ru_log_priority() {
+    case "${1:-}" in
+        debug) echo 0 ;;
+        info)  echo 1 ;;
+        warn)  echo 2 ;;
+        error) echo 3 ;;
+        *)     echo 1 ;;
+    esac
+}
 
 # Colors (respect NO_COLOR env var)
 _RU_COLOR_RED='\033[0;31m'
@@ -45,8 +48,9 @@ if [[ -n "${NO_COLOR:-}" ]] || [[ ! -t 2 ]]; then
     _RU_COLOR_NC=''
 fi
 
-# Timer storage (associative array)
-declare -A _RU_TIMERS=()
+# Timer storage directory (bash 3.2 compatible, no declare -A)
+_RU_TIMER_DIR="${TMPDIR:-/tmp}/ralph-ultra-timers.$$"
+mkdir -p "$_RU_TIMER_DIR"
 
 # Initialize logging (creates session log file)
 ru_log_init() {
@@ -72,8 +76,10 @@ _ru_log() {
     local context="${3:-}"
 
     # Check log level filtering
-    local current_priority="${_RU_LOG_PRIORITIES[$RU_LOG_LEVEL]:-1}"
-    local message_priority="${_RU_LOG_PRIORITIES[$level]:-1}"
+    local current_priority
+    current_priority="$(_ru_log_priority "$RU_LOG_LEVEL")"
+    local message_priority
+    message_priority="$(_ru_log_priority "$level")"
 
     if (( message_priority < current_priority )); then
         return 0
@@ -121,7 +127,7 @@ _ru_log() {
                 '{ts: $ts, level: $level, msg: $msg}'
             )"
         fi
-        echo "$json_line" >> "$RU_LOG_FILE"
+        echo "$json_line" | jq -c '.' >> "$RU_LOG_FILE"
     fi
 }
 
@@ -157,7 +163,7 @@ ru_log_success() {
                 '{ts: $ts, level: $level, msg: $msg}'
             )"
         fi
-        echo "$json_line" >> "$RU_LOG_FILE"
+        echo "$json_line" | jq -c '.' >> "$RU_LOG_FILE"
     fi
 }
 
@@ -323,31 +329,36 @@ ru_log_timer_start() {
 
     local timestamp
     timestamp="$(ru_platform_timestamp)"
-    _RU_TIMERS["$timer_name"]="$timestamp"
+    mkdir -p "$_RU_TIMER_DIR"
+    echo "$timestamp" > "$_RU_TIMER_DIR/$timer_name"
 }
 
 ru_log_timer_end() {
     local timer_name="${1:?Timer name required}"
 
-    if [[ -z "${_RU_TIMERS[$timer_name]:-}" ]]; then
+    local timer_file="$_RU_TIMER_DIR/$timer_name"
+    if [[ ! -f "$timer_file" ]]; then
         ru_log_error "Timer '$timer_name' was not started"
         echo "0"
         return 1
     fi
 
-    local start_time="${_RU_TIMERS[$timer_name]}"
+    local start_time
+    start_time="$(cat "$timer_file")"
     local end_time
     end_time="$(ru_platform_timestamp)"
 
     local duration=$((end_time - start_time))
 
-    # Clean up timer
-    unset "_RU_TIMERS[$timer_name]"
+    # Clean up timer file
+    rm -f "$timer_file"
 
     echo "$duration"
 }
 
 # Export all functions for subshells
+export -f _ru_log_priority
+export -f _ru_log
 export -f ru_log_init
 export -f ru_log_debug
 export -f ru_log_info
@@ -362,3 +373,4 @@ export -f ru_log_progress
 export -f ru_log_section
 export -f ru_log_timer_start
 export -f ru_log_timer_end
+export _RU_TIMER_DIR
