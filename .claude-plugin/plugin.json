@@ -1,0 +1,26 @@
+{
+  "name": "ralph-ultra",
+  "description": "Autonomous development loop for Claude Code with 21 production skills, smart adaptive iteration, observability, and three-tier security. Makes Claude Code an exceptional SWE.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Kim Hons",
+    "url": "https://github.com/kimhons"
+  },
+  "homepage": "https://github.com/kimhons/ralph-ultra-claude-code",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kimhons/ralph-ultra-claude-code.git"
+  },
+  "license": "MIT",
+  "keywords": [
+    "autonomous",
+    "development-loop",
+    "skills",
+    "security",
+    "observability",
+    "deployment",
+    "testing",
+    "code-quality"
+  ],
+  "compatibility": "Claude Code 1.0+, macOS and Linux"
+}

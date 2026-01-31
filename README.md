@@ -1,250 +1,671 @@
-# Enhanced Ralph for Claude Code v3.1
+# Ralph Ultra
 
 **Author**: Kimal Honour Djam
 
-An advanced, Anthropic-aligned autonomous development system for Claude Code. This system enables fully autonomous, error-free, production-level app development for both new projects and fixing incomplete ones.
+> An advanced, Anthropic-aligned autonomous development system that transforms Claude Code into a relentless, self-correcting development agent. Built on the original "Ralph Wiggum" pattern by Geoffrey Huntley, enhanced with best practices from Anthropic's engineering team.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/kimhons/ralph-ultra-claude-code)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-Compatible-purple.svg)](https://claude.ai/code)
 
 ---
 
-## Table of Contents
+## 🚀 What is Ralph Ultra?
 
-1.  [Overview](#overview)
-2.  [The Methodology](#the-methodology)
-3.  [Installation](#installation)
-    *   [One-Link Installation (Easiest)](#one-link-installation-easiest)
-    *   [Manual Installation](#manual-installation)
-4.  [Quick Start Guide](#quick-start-guide)
-    *   [For New Projects](#for-new-projects)
-    *   [For Existing Projects](#for-existing-projects)
-5.  [The 10 Skills](#the-10-skills)
-6.  [CLI Commands Reference](#cli-commands-reference)
-7.  [How It Works](#how-it-works)
-8.  [Documentation](#documentation)
-9.  [License](#license)
-10. [Acknowledgements](#acknowledgements)
+Ralph Ultra enables **fully autonomous, error-free, production-level app development** for both new projects and fixing incomplete ones. It operates on a simple philosophy:
+
+**Plan → Implement → Verify → Learn → Repeat**
+
+### Key Features
+
+✨ **21 Modular Skills** - Deep codebase navigation, flaky test detection, security auditing, and more
+🔒 **Three-Tier Security Model** - Sandbox, Standard, and YOLO modes for safe autonomous operation
+🔄 **Smart Self-Correction Loop** - Autonomously debugs and fixes errors until all verification gates pass
+📊 **Real-Time Observability** - Web dashboard and CLI status for progress tracking
+🎯 **Skill-Based Extension** - Modular architecture for handling complex edge cases
+🔌 **Claude Code Plugin** - Seamless IDE integration via MCP
 
 ---
 
-## Overview
+## 📋 Table of Contents
 
-Enhanced Ralph is a methodology and toolset that transforms Claude Code into a relentless, self-correcting development agent. It is based on the original "Ralph Wiggum" pattern by Geoffrey Huntley and incorporates best practices from Anthropic's engineering team for building effective AI agents.
-
-The core philosophy is simple: **Plan → Implement → Verify → Learn → Repeat**.
-
----
-
-## The Methodology
-
-The system operates in three distinct phases, moving from human-led architectural decisions to a fully autonomous AI-driven development loop.
-
-### Main Workflow
-
-This flowchart illustrates the end-to-end process, from initial setup to final completion.
-
-![Main Workflow](docs/diagrams/main_workflow.png)
-
-The workflow is divided into three main phases:
-
-1.  **Phase 1: Human-Led Setup (The Architect)**: This phase involves the initial project setup using the `ralph init` or `ralph fix` commands, followed by the critical human-led task of defining the project blueprint in `CLAUDE.md` and the task list in `prd.json`.
-
-2.  **Phase 2: AI-Led Autonomous Loop (The Builder)**: Once the setup is complete, the AI takes over, entering a continuous loop of context gathering, planning, implementation, and verification. A key feature of this enhanced system is the robust self-correction loop, where the agent autonomously debugs and fixes its own errors until all verification gates pass.
-
-3.  **Phase 3: Completion**: The loop continues until all user stories in `prd.json` are marked as complete, at which point the agent signals completion, and the project is finished.
-
-### The Verification Gates
-
-A non-negotiable, 5-stage quality assurance pipeline that all code must pass before being committed.
-
-![Verification Gates](docs/diagrams/verification_gates.png)
-
-| Gate | Purpose | Pass Criteria |
-|------|---------|---------------|
-| **Gate 1: Static Analysis** | Catches syntax errors, style violations. | Linter (ESLint/Ruff) exits with zero errors. |
-| **Gate 2: Type Checking** | Ensures type safety. | Type checker (TypeScript/MyPy) exits with zero errors. |
-| **Gate 3: Automated Tests** | Verifies logical correctness. | All unit, integration, and e2e tests pass. |
-| **Gate 4: Security Audit** | Identifies vulnerabilities. | No HIGH or CRITICAL vulnerabilities found. |
-| **Gate 5: Browser Verification** | Visually confirms UI changes. | Visual output matches the acceptance criteria. |
-
-### The Self-Correction Loop
-
-When any verification gate fails, the agent enters an autonomous debugging loop to diagnose and fix the issue.
-
-![Self-Correction Loop](docs/diagrams/self_correction.png)
-
-The self-correction loop follows a 5-step protocol:
-
-1.  **Analyze the Error**: Read the error message, file, line number, and stack trace.
-2.  **Diagnose the Root Cause**: Formulate a hypothesis about what caused the failure.
-3.  **Formulate a Micro-Plan**: Create a small, targeted plan to fix the specific issue.
-4.  **Implement the Fix**: Make the necessary code changes.
-5.  **Restart Verification from Gate 1**: This is crucial—the agent must re-run *all* checks to ensure the fix didn't introduce new problems.
-
-A **circuit breaker** mechanism prevents infinite loops: if the agent fails to fix the same error after 3 attempts, it triggers an **Escalation Protocol**, which reverts the code, marks the story as "blocked", and moves on to the next task.
+- [Quick Start](#-quick-start)
+- [The Methodology](#-the-methodology)
+- [Installation](#-installation)
+- [Usage](#-usage)
+- [Skills Reference](#-skills-reference)
+- [Security Model](#-security-model)
+- [Configuration](#-configuration)
+- [Architecture](#-architecture)
+- [Documentation](#-documentation)
+- [Contributing](#-contributing)
+- [License](#-license)
 
 ---
 
-## Installation
-
-### One-Link Installation (Easiest)
-
-For users with no coding background, simply copy and paste the following prompt into Claude Code:
-
-> **Prompt to paste into Claude Code:**
->
-> ```
-> Please install the Enhanced Ralph system for me. Here is the repository:
-> https://github.com/kimhons/enhanced-ralph-claude-code
->
-> Clone it, run the installer, and confirm when it's ready.
-> ```
-
-Claude Code will handle the entire installation process for you.
-
-### Manual Installation
-
-For users who prefer to install manually, follow these steps in your terminal:
-
-```bash
-# Step 1: Clone the repository
-git clone https://github.com/kimhons/enhanced-ralph-claude-code.git
-
-# Step 2: Navigate to the directory
-cd enhanced-ralph-claude-code
-
-# Step 3: Run the installer (requires sudo)
-sudo ./install.sh
-```
-
-After installation, the `ralph` command will be available globally on your system.
-
----
-
-## Quick Start Guide
+## ⚡ Quick Start
 
 ### For New Projects
 
-**Step 1: Initialize your project**
-
-Open your terminal and run the following command, replacing `my-new-app` with your desired project name and `nextjs` with your preferred template (`nextjs`, `python`, or `node`).
-
 ```bash
-ralph init my-new-app --template nextjs
-```
+# Install Ralph Ultra
+git clone https://github.com/kimhons/ralph-ultra-claude-code.git
+cd ralph-ultra-claude-code
+sudo ./install.sh
 
-This command creates a new directory with all the necessary Ralph files pre-configured.
+# Initialize a new project
+ralph init my-nextjs-app --template nextjs
 
-**Step 2: Configure your blueprint**
+# Configure your blueprint
+cd my-nextjs-app
+# Edit CLAUDE.md and prd.json with your requirements
 
-Navigate into your new project directory and edit the two key configuration files:
-
-*   `CLAUDE.md`: This is the "brain" of the project. Fill it out with extreme detail about your project's architecture, coding standards, and commands.
-*   `prd.json`: This is the "task list". Define each feature or bug fix as a "user story" with clear acceptance criteria.
-
-**Step 3: Run the agent**
-
-Once your configuration is complete, start the autonomous development loop:
-
-```bash
-cd my-new-app
+# Run the autonomous development loop
 ralph run
 ```
-
-The agent will now work through each user story in `prd.json` until all are complete.
 
 ### For Existing Projects
 
-**Step 1: Navigate to your project directory**
-
 ```bash
+# Navigate to your project
 cd /path/to/your/project
-```
 
-**Step 2: Add Ralph and analyze the codebase**
-
-```bash
+# Add Ralph Ultra and analyze the codebase
 ralph fix --analyze
-```
 
-This command will add the Ralph configuration files to your project and generate an analysis report to help you understand the current state of the codebase.
+# Configure CLAUDE.md and prd.json based on the analysis
 
-**Step 3: Perform the assessment**
-
-*   Use the generated `.ralph/analysis_report.md` to help you fill out `CLAUDE.md` with extreme detail.
-*   Define your bug fixes and feature completions in `.ralph/prd.json`.
-
-**Step 4: Run the agent**
-
-```bash
+# Start the autonomous loop
 ralph run
 ```
 
----
+### As a Claude Code Plugin
 
-## The 10 Skills
+```bash
+# In Claude Code, install the plugin:
+/plugin marketplace add kimhons/ralph-ultra-claude-code
 
-This system is equipped with 10 advanced skills to handle complex development scenarios:
-
-| Skill | Purpose |
-|-------|---------|
-| `deep-codebase-navigator` | Combat context window overflow with semantic indexing. |
-| `flaky-test-detector` | Identify and quarantine non-deterministic tests. |
-| `mcp-tool-manager` | Seamlessly switch between live and mocked external APIs. |
-| `requirement-analyzer` | Proactively identify ambiguous or conflicting requirements. |
-| `environment-doctor` | Ensure a consistent and healthy development environment. |
-| `git-conflict-resolver` | Autonomously handle most git merge conflicts. |
-| `performance-guardian` | Add a performance verification gate to prevent regressions. |
-| `security-auditor` | Add a dedicated security auditing gate. |
-| `schema-migration-governor` | Safely manage database schema migrations. |
-| `multi-service-orchestrator` | Coordinate work across multiple services in a microservices architecture. |
+# Then use Ralph commands directly in Claude Code:
+/ralph init my-project --template python
+/ralph run
+/ralph status
+```
 
 ---
 
-## CLI Commands Reference
+## 🧠 The Methodology
 
-The `ralph` CLI provides the following commands:
+Ralph Ultra operates in three distinct phases, moving from human-led architectural decisions to fully autonomous AI-driven development.
 
-| Command | Description |
-|---------|-------------|
-| `ralph init <name> [--template <type>]` | Initialize a new project with the specified template (`nextjs`, `python`, `node`). |
-| `ralph fix [--analyze]` | Add Ralph to an existing project. Use `--analyze` to generate a codebase report. |
-| `ralph run [n]` | Run the Ralph loop for `n` iterations (default 20). |
-| `ralph status` | Show the current PRD status and recent progress. |
-| `ralph prd` | An interactive wizard to help generate a `prd.json` file. |
+### Phase 1: Human-Led Setup (The Architect)
+
+You define the blueprint:
+
+1. **CLAUDE.md** - The "brain" of your project:
+   - Architecture patterns
+   - Coding standards
+   - Commands to run
+   - Technology stack
+   - Security requirements
+
+2. **prd.json** - The "task list":
+   - User stories with clear acceptance criteria
+   - Dependencies between stories
+   - Priority and complexity estimates
+
+### Phase 2: AI-Led Autonomous Loop (The Builder)
+
+The AI agent enters a continuous loop:
+
+```
+┌─────────────────────────────────────────┐
+│  1. Context Gathering                   │
+│     - Read CLAUDE.md, prd.json         │
+│     - Load codebase index              │
+│     - Review progress.txt              │
+└────────────┬────────────────────────────┘
+             ▼
+┌─────────────────────────────────────────┐
+│  2. Planning                            │
+│     - Select next user story           │
+│     - Break into micro-tasks           │
+│     - Identify dependencies            │
+└────────────┬────────────────────────────┘
+             ▼
+┌─────────────────────────────────────────┐
+│  3. Implementation                      │
+│     - Write/modify code                │
+│     - Update tests                     │
+│     - Document changes                 │
+└────────────┬────────────────────────────┘
+             ▼
+┌─────────────────────────────────────────┐
+│  4. Verification (5 Gates)              │
+│     ✓ Static Analysis (linter)         │
+│     ✓ Type Checking                    │
+│     ✓ Automated Tests                  │
+│     ✓ Security Audit                   │
+│     ✓ Visual Verification (UI only)    │
+└────────────┬────────────────────────────┘
+             │
+    ┌────────┴────────┐
+    │  All Pass?      │
+    └────────┬────────┘
+          Yes│  No
+             │  │
+             │  ▼
+             │ ┌──────────────────────────┐
+             │ │ Self-Correction Loop     │
+             │ │  1. Analyze error        │
+             │ │  2. Diagnose root cause  │
+             │ │  3. Formulate fix        │
+             │ │  4. Implement fix        │
+             │ │  5. Re-verify from Gate 1│
+             │ └──────────┬───────────────┘
+             │            │
+             │  ┌─────────┴──────────┐
+             │  │ Fixed? (Max 3x)    │
+             │  └─────────┬──────────┘
+             │         Yes│  No
+             │            │  │
+             │            │  ▼
+             │            │ [Escalate: Revert,
+             │            │  Mark Blocked,
+             │            │  Move to Next Story]
+             │            │
+             ▼            ▼
+┌─────────────────────────────────────────┐
+│  5. Commit & Progress Update            │
+│     - Git commit with detailed message │
+│     - Update prd.json (story status)   │
+│     - Append to progress.txt           │
+└────────────┬────────────────────────────┘
+             │
+    ┌────────┴────────┐
+    │  More Stories?  │
+    └────────┬────────┘
+          Yes│  No
+             │  │
+             │  ▼
+             │ [Phase 3: Completion]
+             │
+             └─────► [Loop Again]
+```
+
+### Phase 3: Completion
+
+The loop continues until all stories in `prd.json` are marked `"done"`, then the agent signals completion.
 
 ---
 
-## How It Works
+## 📦 Installation
 
-The system is built on a few core principles:
+### One-Link Installation (Easiest)
 
-1.  **Humans as Architects, AI as the Builder**: The human provides the high-level plan (`CLAUDE.md`, `prd.json`), and the AI executes it.
-2.  **External Memory**: State is persisted across iterations in `prd.json` (the task list) and `progress.txt` (the agent's memory).
-3.  **Rigorous Verification**: The agent is not allowed to commit code until it has passed a series of verification steps.
-4.  **Skill-Based Extension**: Complex edge cases are handled by modular skills that can be invoked by the agent.
+For non-technical users, copy and paste this into Claude Code:
+
+```
+Please install Ralph Ultra for me. Here is the repository:
+https://github.com/kimhons/ralph-ultra-claude-code
+
+Clone it, run the installer, and confirm when it's ready.
+```
+
+Claude Code will handle the entire installation.
+
+### Manual Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/kimhons/ralph-ultra-claude-code.git
+
+# Navigate to the directory
+cd ralph-ultra-claude-code
+
+# Run the installer (requires sudo for global installation)
+sudo ./install.sh
+```
+
+### Verification
+
+```bash
+ralph --version
+# Output: Ralph Ultra v1.0.0
+
+ralph --help
+# Shows all available commands
+```
+
+### Uninstallation
+
+```bash
+cd ralph-ultra-claude-code
+sudo ./uninstall.sh
+```
 
 ---
 
-## Documentation
+## 💻 Usage
 
-For more detailed documentation, see the `/docs` directory:
+### Command Reference
+
+| Command | Description | Example |
+|---------|-------------|---------|
+| `ralph init <name> [--template <type>]` | Initialize a new project | `ralph init my-app --template nextjs` |
+| `ralph fix [--analyze]` | Add Ralph to existing project | `ralph fix --analyze` |
+| `ralph run [n]` | Run the loop for n iterations (default 20) | `ralph run 50` |
+| `ralph status` | Show current PRD status and progress | `ralph status` |
+| `ralph prd` | Interactive PRD wizard | `ralph prd` |
+| `ralph verify [--gate N]` | Run verification gates | `ralph verify --gate 3` |
+| `ralph deploy --env <env>` | Deploy with safety checks | `ralph deploy --env production` |
+| `ralph dashboard` | Launch web UI | `ralph dashboard` |
+| `ralph skill <action>` | Manage skills | `ralph skill list` |
+| `ralph security-audit` | Run security scan | `ralph security-audit` |
+
+### Project Templates
+
+Available templates for `ralph init`:
+
+- **nextjs** - Next.js 14+ with App Router, TypeScript, Tailwind CSS
+- **python** - Python 3.11+ with FastAPI, Pytest, Ruff
+- **node** - Node.js 20+ with Express, Jest, ESLint
+- **flutter** - Flutter 3.x mobile app with Riverpod
+- **default** - Generic template for any stack
+
+### Running with Security Modes
+
+```bash
+# Sandbox mode (default, read-only)
+ralph run
+
+# Standard mode (allowlist-based)
+ralph run --security standard
+
+# YOLO mode (full permissions, requires confirmation)
+ralph run --security yolo
+```
+
+See [Security Model](#-security-model) for details.
+
+---
+
+## 🛠️ Skills Reference
+
+Ralph Ultra includes **21 built-in skills** for handling complex development scenarios:
+
+### Core Development Skills
+
+| Skill | Purpose | When to Use |
+|-------|---------|-------------|
+| **deep-codebase-navigator** | Semantic indexing for large codebases | 50+ files or context overflow |
+| **flaky-test-detector** | Identify non-deterministic tests | Intermittent test failures |
+| **mcp-tool-manager** | Switch between live/mocked APIs | Testing without network |
+| **requirement-analyzer** | Find ambiguous requirements | Before starting features |
+| **environment-doctor** | Ensure healthy dev environment | New machines or after updates |
+| **git-conflict-resolver** | Autonomous conflict resolution | Merging feature branches |
+| **performance-guardian** | Performance regression detection | Before merging optimizations |
+| **security-auditor** | Vulnerability scanning | Before every commit |
+| **schema-migration-governor** | Safe database migrations | Schema changes |
+| **multi-service-orchestrator** | Coordinate microservices | Monorepo or distributed systems |
+
+### Command Skills (CLI Extensions)
+
+| Skill | Command | Purpose |
+|-------|---------|---------|
+| **ralph-init** | `ralph init` | Initialize new projects |
+| **ralph-fix** | `ralph fix` | Add Ralph to existing projects |
+| **ralph-run** | `ralph run` | Execute the autonomous loop |
+| **ralph-status** | `ralph status` | Show progress and PRD status |
+| **ralph-prd** | `ralph prd` | Interactive PRD wizard |
+| **ralph-verify** | `ralph verify` | Manual verification gates |
+| **ralph-deploy** | `ralph deploy` | Safe deployments |
+| **ralph-dashboard** | `ralph dashboard` | Web UI for monitoring |
+| **ralph-security-audit** | `ralph security-audit` | Comprehensive security scan |
+| **ralph-skill** | `ralph skill` | Manage custom skills |
+
+### Example: Using a Skill
+
+```bash
+# Analyze requirements for ambiguity
+ralph skill run requirement-analyzer
+
+# Detect flaky tests with 10 runs
+ralph skill run flaky-test-detector --runs 10
+
+# Create a semantic codebase index
+ralph skill run deep-codebase-navigator
+
+# List all available skills
+ralph skill list
+```
+
+See [docs/SKILLS.md](docs/SKILLS.md) for complete documentation.
+
+---
+
+## 🔒 Security Model
+
+Ralph Ultra implements a **three-tier security model** to balance autonomy with safety:
+
+### Tier 1: Sandbox Mode (Default)
+
+**Philosophy**: "Read everything, write nothing without permission."
+
+- ✅ Read files, directories
+- ✅ Run analysis commands (grep, find, ls)
+- ✅ Git read operations (status, log, diff)
+- ❌ File writes (requires approval)
+- ❌ Package installations
+- ❌ Git commits/pushes
+- ❌ Network operations
+
+**Use Case**: Initial exploration, untrusted code.
+
+### Tier 2: Standard Mode
+
+**Philosophy**: "Allow common safe operations, block dangerous ones."
+
+- ✅ Allowlist-based regex patterns
+- ✅ Common dev commands (npm install, git commit, pytest)
+- ❌ Destructive operations (git reset --hard, rm -rf /)
+- ❌ System-level changes (sudo, chmod 777)
+
+**Use Case**: Most development work.
+
+**Example Configuration** (.ralph/config.json):
+```json
+{
+  "security": {
+    "mode": "standard",
+    "allowlist": [
+      "^npm (install|test|run build)$",
+      "^git (add|commit|status|push)$",
+      "^pytest",
+      "^docker-compose up -d$"
+    ]
+  }
+}
+```
+
+### Tier 3: YOLO Mode
+
+**Philosophy**: "Maximum velocity, minimum friction."
+
+- ✅ **Everything** - Full system permissions
+- ⚠️ Requires interactive confirmation: `ralph run --security yolo`
+- ⚠️ All commands logged to `.ralph/audit.log`
+- ⚠️ Git commits before destructive operations
+
+**Use Case**: Rapid prototyping, trusted private projects.
+
+**⚠️ WARNING**: Never use YOLO mode on production systems or shared repositories.
+
+See [docs/SECURITY.md](docs/SECURITY.md) for complete documentation.
+
+---
+
+## ⚙️ Configuration
+
+### Project Configuration (.ralph/config.json)
+
+```json
+{
+  "security": {
+    "mode": "standard",
+    "allowlist": [
+      "^npm (install|test|run build)$",
+      "^git (add|commit|status)$"
+    ],
+    "blocklist": [
+      "^rm -rf /$",
+      "^sudo"
+    ],
+    "require_approval": [
+      "^git push",
+      "^npm publish"
+    ]
+  },
+  "verification": {
+    "skip_gates": [],
+    "custom_gates": []
+  },
+  "skills": {
+    "enabled": ["deep-codebase-navigator", "security-auditor"],
+    "disabled": []
+  }
+}
+```
+
+### Project Blueprint (CLAUDE.md)
+
+```markdown
+# Project: my-nextjs-app
+
+## Commands
+- **Install**: `npm install`
+- **Dev**: `npm run dev`
+- **Test**: `npm test`
+- **Lint**: `npm run lint`
+- **Build**: `npm run build`
+
+## Code Style
+- Framework: Next.js 14 (App Router)
+- Language: TypeScript 5.3 (strict mode)
+- Styling: Tailwind CSS
+- State: Zustand
+
+## Architecture
+- `/app`: Pages and layouts
+- `/components`: React components
+- `/lib`: Utilities and hooks
+- `/app/api`: API routes
+
+## Verification Workflow
+1. `npm run lint` must pass
+2. `npm run typecheck` must pass
+3. `npm test` must pass
+4. Visual verification for UI changes
+```
+
+### Product Requirements (prd.json)
+
+```json
+{
+  "project": "my-nextjs-app",
+  "version": "1.0.0",
+  "description": "E-commerce storefront with Stripe integration",
+  "stories": [
+    {
+      "id": "US-001",
+      "title": "Add product listing page",
+      "description": "As a user, I want to view all available products",
+      "status": "pending",
+      "priority": "high",
+      "acceptance_criteria": [
+        "Products are fetched from /api/products",
+        "Each product shows: image, name, price, description",
+        "Products are displayed in a responsive grid",
+        "Loading state is shown while fetching",
+        "Error state is shown if fetch fails"
+      ],
+      "depends_on": [],
+      "estimated_complexity": "simple"
+    }
+  ]
+}
+```
+
+Validate your PRD against the schema:
+
+```bash
+ralph prd validate
+```
+
+---
+
+## 🏗️ Architecture
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│                     Ralph Ultra CLI                           │
+│  Commands: init, fix, run, status, verify, deploy, etc.      │
+└────────────────────────┬──────────────────────────────────────┘
+                         │
+                         ▼
+┌───────────────────────────────────────────────────────────────┐
+│                   Loop Engine (Core)                          │
+│  - Context gathering                                          │
+│  - Story selection & planning                                 │
+│  - Code generation & modification                             │
+│  - Verification orchestration                                 │
+│  - Self-correction & error recovery                           │
+└────────────────────────┬──────────────────────────────────────┘
+                         │
+         ┌───────────────┼───────────────┐
+         │               │               │
+         ▼               ▼               ▼
+┌────────────────┐ ┌────────────┐ ┌────────────────┐
+│ Security Layer │ │   Skills   │ │  Verification  │
+│  - Sandbox     │ │ 21 Modules │ │   5 Gates      │
+│  - Standard    │ │            │ │                │
+│  - YOLO        │ │            │ │  1. Lint       │
+└────────────────┘ └────────────┘ │  2. Types      │
+                                  │  3. Tests      │
+                                  │  4. Security   │
+                                  │  5. Visual     │
+                                  └────────────────┘
+         │               │               │
+         └───────────────┼───────────────┘
+                         │
+                         ▼
+┌───────────────────────────────────────────────────────────────┐
+│                    Project State                              │
+│  - CLAUDE.md (blueprint)                                      │
+│  - prd.json (stories & status)                                │
+│  - progress.txt (agent memory)                                │
+│  - config.json (security & preferences)                       │
+│  - audit.log (command history)                                │
+└───────────────────────────────────────────────────────────────┘
+```
+
+### The Verification Gates
+
+All code must pass through **5 non-negotiable gates** before being committed:
+
+| Gate | Purpose | Tool | Pass Criteria |
+|------|---------|------|---------------|
+| **1. Static Analysis** | Catch syntax errors, style violations | ESLint, Ruff | Zero errors |
+| **2. Type Checking** | Ensure type safety | TypeScript, MyPy | Zero errors |
+| **3. Automated Tests** | Verify logical correctness | Jest, Pytest | All tests pass |
+| **4. Security Audit** | Identify vulnerabilities | npm audit, safety | No HIGH/CRITICAL |
+| **5. Visual Verification** | Confirm UI changes | Browser skill | Matches acceptance criteria |
+
+### The Self-Correction Loop
+
+When any gate fails, the agent enters an autonomous debugging loop:
+
+1. **Analyze the Error** - Read error message, stack trace, file/line number
+2. **Diagnose Root Cause** - Formulate a hypothesis
+3. **Formulate Micro-Plan** - Create a small, targeted fix
+4. **Implement Fix** - Make the code changes
+5. **Re-verify from Gate 1** - Run ALL gates again
+
+**Circuit Breaker**: After 3 failed attempts on the same error, the agent:
+- Reverts the code changes
+- Marks the story as "blocked"
+- Moves to the next story
+- Logs the issue for human review
+
+---
+
+## 📚 Documentation
 
 | Document | Description |
 |----------|-------------|
-| `verification_and_self_correction.md` | Deep dive into the verification gates. |
-| `infinite_loop_prevention.md` | Explanation of the circuit breaker mechanism. |
-| `edge_cases_and_skills_roadmap.md` | Analysis of edge cases and skill designs. |
-| `one_link_install.md` | How the one-link installation works. |
+| [SECURITY.md](docs/SECURITY.md) | Complete security model documentation |
+| [SKILLS.md](docs/SKILLS.md) | All 21 skills with examples and API |
+| [MIGRATION.md](docs/MIGRATION.md) | Migration guide from Enhanced Ralph |
+| [verification_and_self_correction.md](docs/verification_and_self_correction.md) | Deep dive into verification gates |
+| [infinite_loop_prevention.md](docs/infinite_loop_prevention.md) | Circuit breaker mechanism |
+| [edge_cases_and_skills_roadmap.md](docs/edge_cases_and_skills_roadmap.md) | Edge case analysis and skill designs |
+| [ULTIMATE_CLAUDE_CODE_CONFIG_GUIDE.md](docs/ULTIMATE_CLAUDE_CODE_CONFIG_GUIDE.md) | Claude Code configuration best practices |
 
 ---
 
-## License
+## 🤝 Contributing
 
-MIT
+Contributions are welcome! Here's how you can help:
+
+### Reporting Issues
+
+1. Check [existing issues](https://github.com/kimhons/ralph-ultra-claude-code/issues)
+2. Create a new issue with:
+   - OS and version
+   - Ralph Ultra version (`ralph --version`)
+   - Project type (Next.js, Python, etc.)
+   - Full error logs
+   - Steps to reproduce
+
+### Creating Custom Skills
+
+```bash
+# Generate skill scaffold
+ralph skill create my-custom-skill
+
+# Implement your skill logic in:
+# - skills/my-custom-skill/bin/run.sh
+# - skills/my-custom-skill/prompts/main.md
+
+# Validate and test
+ralph skill validate my-custom-skill
+ralph skill run my-custom-skill --arg key=value
+
+# Submit a PR to the skill marketplace
+```
+
+### Pull Requests
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/my-new-feature`
+3. Make your changes
+4. Run tests: `./verify_cli.sh`
+5. Commit: `git commit -m "Add my new feature"`
+6. Push: `git push origin feature/my-new-feature`
+7. Open a Pull Request
 
 ---
 
-## Acknowledgements
+## 📄 License
 
-*   Geoffrey Huntley for the original Ralph pattern.
-*   The Anthropic team for Claude Code and their engineering best practices.
-*   The `snarktank/ralph` community for their contributions.
+MIT License - see [LICENSE](LICENSE) for details.
+
+---
+
+## 🙏 Acknowledgements
+
+- **Geoffrey Huntley** for the original Ralph Wiggum pattern
+- **Anthropic** for Claude Code and their engineering best practices
+- The **snarktank/ralph** community for their contributions
+- All contributors and early adopters of Ralph Ultra
+
+---
+
+## 🌟 Star History
+
+If you find Ralph Ultra useful, please consider starring the repository!
+
+[![Star History Chart](https://api.star-history.com/svg?repos=kimhons/ralph-ultra-claude-code&type=Date)](https://star-history.com/#kimhons/ralph-ultra-claude-code&Date)
+
+---
+
+## 📬 Support
+
+- **GitHub Issues**: https://github.com/kimhons/ralph-ultra-claude-code/issues
+- **Discord**: https://discord.gg/ralph-ultra
+- **Email**: support@ralph-ultra.dev
+
+---
+
+**Built with ❤️ by Kimal Honour Djam**
+
+*Transforming AI-assisted development, one autonomous loop at a time.*

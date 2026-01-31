@@ -1,0 +1,529 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+RALPH_ULTRA_VERSION="1.0.0"
+
+# Resolve install directory (where ralph-ultra is installed)
+if [[ -z "${RALPH_ULTRA_HOME:-}" ]]; then
+    _ru_self="$0"
+    # Resolve symlinks portably
+    while [[ -L "$_ru_self" ]]; do
+        _ru_dir="$(cd "$(dirname "$_ru_self")" && pwd)"
+        _ru_self="$(readlink "$_ru_self")"
+        # Handle relative symlink
+        [[ "$_ru_self" != /* ]] && _ru_self="$_ru_dir/$_ru_self"
+    done
+    RALPH_ULTRA_HOME="$(cd "$(dirname "$_ru_self")/.." && pwd)"
+    unset _ru_self _ru_dir
+fi
+
+# Source core modules
+source "${RALPH_ULTRA_HOME}/lib/core/platform.sh"
+source "${RALPH_ULTRA_HOME}/lib/core/json.sh"
+source "${RALPH_ULTRA_HOME}/lib/core/logger.sh"
+source "${RALPH_ULTRA_HOME}/lib/core/security.sh"
+source "${RALPH_ULTRA_HOME}/lib/core/init.sh"
+source "${RALPH_ULTRA_HOME}/lib/core/loop.sh"
+
+# Colors
+readonly RU_CYAN='\033[0;36m'
+readonly RU_GREEN='\033[0;32m'
+readonly RU_YELLOW='\033[1;33m'
+readonly RU_RED='\033[0;31m'
+readonly RU_BOLD='\033[1m'
+readonly RU_NC='\033[0m'
+
+# ASCII banner
+ru_print_banner() {
+    echo -e "${RU_CYAN}${RU_BOLD}"
+    cat << 'EOF'
+╔═══════════════════════════════════════╗
+║         RALPH ULTRA v1.0.0           ║
+║  Autonomous Development Loop Engine  ║
+╚═══════════════════════════════════════╝
+EOF
+    echo -e "${RU_NC}"
+}
+
+# Command: version
+ru_cmd_version() {
+    ru_print_banner
+    echo -e "${RU_GREEN}Version:${RU_NC} ${RALPH_ULTRA_VERSION}"
+    echo -e "${RU_GREEN}Install:${RU_NC} ${RALPH_ULTRA_HOME}"
+    echo ""
+}
+
+# Command: help
+ru_cmd_help() {
+    ru_print_banner
+    cat << EOF
+${RU_BOLD}USAGE:${RU_NC}
+  ralph-ultra <command> [options]
+
+${RU_BOLD}COMMANDS:${RU_NC}
+  ${RU_GREEN}init <name>${RU_NC}           Initialize new Ralph Ultra project
+    --template <type>     Template type (default|nextjs|python|node|flutter|fix)
+    --dir <path>          Target directory (default: ./<name>)
+
+  ${RU_GREEN}fix${RU_NC}                   Add Ralph Ultra to existing project
+    --dir <path>          Target directory (default: .)
+    --analyze             Run codebase analysis
+
+  ${RU_GREEN}run${RU_NC}                   Start autonomous development loop
+    --max-iterations <N>  Maximum iterations (default: 20)
+    --tool <claude|amp>   AI tool to use (default: claude)
+    --security <mode>     Security mode (sandbox|standard|yolo, default: standard)
+    --resume              Resume from checkpoint
+
+  ${RU_GREEN}status${RU_NC}                Show current PRD status
+
+  ${RU_GREEN}prd${RU_NC}                   Interactive PRD builder
+
+  ${RU_GREEN}skill${RU_NC}                 Manage skills
+    --list                List available skills
+    <name>                Run a specific skill
+
+  ${RU_GREEN}dashboard${RU_NC}             Launch observability dashboard
+
+  ${RU_GREEN}config${RU_NC}                Manage configuration
+    get <key>             Get configuration value
+    set <key> <value>     Set configuration value
+
+  ${RU_GREEN}version${RU_NC}               Show version information
+  ${RU_GREEN}help${RU_NC}                  Show this help message
+
+${RU_BOLD}EXAMPLES:${RU_NC}
+  ralph-ultra init my-app --template nextjs
+  ralph-ultra fix --dir ./existing-project --analyze
+  ralph-ultra run --max-iterations 10
+  ralph-ultra prd
+  ralph-ultra skill --list
+  ralph-ultra config get tool
+
+${RU_BOLD}DOCUMENTATION:${RU_NC}
+  https://github.com/kimhons/ralph-ultra
+
+EOF
+}
+
+# Command: init
+ru_cmd_init() {
+    local name=""
+    local template="default"
+    local target_dir=""
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --template)
+                template="$2"
+                shift 2
+                ;;
+            --dir)
+                target_dir="$2"
+                shift 2
+                ;;
+            *)
+                if [[ -z "$name" ]]; then
+                    name="$1"
+                else
+                    ru_log_error "Unknown argument: $1"
+                    exit 1
+                fi
+                shift
+                ;;
+        esac
+    done
+
+    if [[ -z "$name" ]]; then
+        ru_log_error "Project name required"
+        echo "Usage: ralph-ultra init <name> [--template <type>] [--dir <path>]"
+        exit 1
+    fi
+
+    # Set default target dir if not specified
+    if [[ -z "$target_dir" ]]; then
+        target_dir="./${name}"
+    fi
+
+    ru_init_project "$name" "$template" "$target_dir"
+}
+
+# Command: fix
+ru_cmd_fix() {
+    local target_dir="."
+    local analyze=0
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --dir)
+                target_dir="$2"
+                shift 2
+                ;;
+            --analyze)
+                analyze=1
+                shift
+                ;;
+            *)
+                ru_log_error "Unknown argument: $1"
+                exit 1
+                ;;
+        esac
+    done
+
+    ru_init_fix "$target_dir" "$analyze"
+}
+
+# Command: run
+ru_cmd_run() {
+    local max_iterations=20
+    local tool="claude"
+    local security="standard"
+    local resume=0
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --max-iterations)
+                max_iterations="$2"
+                shift 2
+                ;;
+            --tool)
+                tool="$2"
+                shift 2
+                ;;
+            --security)
+                security="$2"
+                shift 2
+                ;;
+            --resume)
+                resume=1
+                shift
+                ;;
+            *)
+                ru_log_error "Unknown argument: $1"
+                exit 1
+                ;;
+        esac
+    done
+
+    # Verify we're in a Ralph Ultra project
+    if ! ru_init_check_project; then
+        ru_log_error "Not in a Ralph Ultra project. Run 'ralph-ultra init' or 'ralph-ultra fix' first."
+        exit 1
+    fi
+
+    # Set security mode if specified
+    if [[ "$security" != "standard" ]]; then
+        ru_security_set_mode "$security" || exit 1
+    fi
+
+    # Initialize logging
+    mkdir -p ".ralph-ultra/sessions/current"
+    ru_log_init ".ralph-ultra/sessions/current"
+
+    # Display security banner
+    ru_security_banner
+
+    ru_log_info "Configuration: tool=$tool, security=$security, max_iterations=$max_iterations, resume=$resume"
+
+    # Start the loop engine
+    ru_loop_start "$PWD" "$max_iterations" "$tool"
+}
+
+# Command: status
+ru_cmd_status() {
+    if ! ru_init_check_project; then
+        ru_log_error "Not in a Ralph Ultra project"
+        exit 1
+    fi
+
+    local prd_file=".ralph-ultra/prd.json"
+    if [[ ! -f "$prd_file" ]]; then
+        ru_log_error "No prd.json found in .ralph-ultra/"
+        exit 1
+    fi
+
+    echo -e "${RU_BOLD}PRD Status${RU_NC}"
+    echo ""
+
+    # Get project info
+    local project_name
+    project_name=$(ru_json_get "$prd_file" ".project_name")
+    local branch
+    branch=$(ru_json_get "$prd_file" ".branch")
+
+    echo -e "${RU_GREEN}Project:${RU_NC} $project_name"
+    echo -e "${RU_GREEN}Branch:${RU_NC} $branch"
+    echo ""
+
+    # Count stories by status
+    local total
+    total=$(ru_json_get "$prd_file" ".stories | length")
+    local pass
+    pass=$(ru_json_get "$prd_file" '[.stories[] | select(.status=="pass")] | length')
+    local fail
+    fail=$(ru_json_get "$prd_file" '[.stories[] | select(.status=="fail")] | length')
+    local blocked
+    blocked=$(ru_json_get "$prd_file" '[.stories[] | select(.status=="blocked")] | length')
+    local pending
+    pending=$(ru_json_get "$prd_file" '[.stories[] | select(.status=="pending")] | length')
+
+    echo -e "${RU_BOLD}Stories:${RU_NC}"
+    echo -e "  ${RU_GREEN}Pass:${RU_NC}     $pass / $total"
+    echo -e "  ${RU_RED}Fail:${RU_NC}     $fail / $total"
+    echo -e "  ${RU_YELLOW}Blocked:${RU_NC}  $blocked / $total"
+    echo -e "  ${RU_CYAN}Pending:${RU_NC}  $pending / $total"
+    echo ""
+
+    # Check for iteration file
+    local iteration_file=".ralph-ultra/sessions/current_iteration.json"
+    if [[ -f "$iteration_file" ]]; then
+        local current_iteration
+        current_iteration=$(ru_json_get "$iteration_file" ".iteration")
+        echo -e "${RU_GREEN}Current Iteration:${RU_NC} $current_iteration"
+        echo ""
+    fi
+}
+
+# Command: prd
+ru_cmd_prd() {
+    if ! ru_init_check_project; then
+        ru_log_error "Not in a Ralph Ultra project"
+        exit 1
+    fi
+
+    echo -e "${RU_BOLD}${RU_CYAN}Interactive PRD Builder${RU_NC}"
+    echo ""
+
+    # Collect project info
+    read -p "Project name: " project_name
+    read -p "Branch name: " branch
+    read -p "Description: " description
+
+    echo ""
+    echo "Enter stories (one at a time). Press Ctrl+C when done."
+    echo ""
+
+    # Create stories array
+    local stories_json="[]"
+    local story_id=1
+
+    while true; do
+        echo -e "${RU_BOLD}Story $story_id${RU_NC}"
+        read -p "  Title: " title
+        if [[ -z "$title" ]]; then
+            break
+        fi
+
+        read -p "  Description: " story_desc
+        read -p "  Acceptance criteria (comma-separated): " criteria_input
+
+        # Convert comma-separated criteria to JSON array
+        local criteria_json
+        criteria_json=$(ru_json_array)
+
+        IFS=',' read -ra CRITERIA <<< "$criteria_input"
+        for criterion in "${CRITERIA[@]}"; do
+            # Trim whitespace
+            criterion=$(echo "$criterion" | xargs)
+            if [[ -n "$criterion" ]]; then
+                criteria_json=$(echo "$criteria_json" | jq --arg c "$criterion" '. += [$c]')
+            fi
+        done
+
+        # Create story object
+        local story
+        story=$(ru_json_create)
+        story=$(echo "$story" | jq --argjson id "$story_id" '. + {id: $id}')
+        story=$(echo "$story" | jq --arg t "$title" '. + {title: $t}')
+        story=$(echo "$story" | jq --arg d "$story_desc" '. + {description: $d}')
+        story=$(echo "$story" | jq --argjson c "$criteria_json" '. + {acceptance_criteria: $c}')
+        story=$(echo "$story" | jq '. + {status: "pending"}')
+
+        # Add to stories array
+        stories_json=$(echo "$stories_json" | jq --argjson s "$story" '. += [$s]')
+
+        ((story_id++))
+        echo ""
+    done
+
+    # Build final PRD
+    local prd
+    prd=$(ru_json_create)
+    prd=$(echo "$prd" | jq --arg v "1.0.0" '. + {version: $v}')
+    prd=$(echo "$prd" | jq --arg n "$project_name" '. + {project_name: $n}')
+    prd=$(echo "$prd" | jq --arg b "$branch" '. + {branch: $b}')
+    prd=$(echo "$prd" | jq --arg d "$description" '. + {description: $d}')
+    prd=$(echo "$prd" | jq --argjson s "$stories_json" '. + {stories: $s}')
+
+    # Write to file
+    local prd_file=".ralph-ultra/prd.json"
+    echo "$prd" | jq '.' > "$prd_file"
+
+    ru_log_success "PRD saved to $prd_file"
+    echo ""
+    ru_log_info "Run 'ralph-ultra status' to view PRD status"
+    ru_log_info "Run 'ralph-ultra run' to start development loop"
+}
+
+# Command: skill
+ru_cmd_skill() {
+    local list_mode=0
+    local skill_name=""
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --list)
+                list_mode=1
+                shift
+                ;;
+            *)
+                skill_name="$1"
+                shift
+                ;;
+        esac
+    done
+
+    if [[ $list_mode -eq 1 ]]; then
+        # List available skills
+        local skills_dir="${RALPH_ULTRA_HOME}/lib/skills"
+        if [[ ! -d "$skills_dir" ]]; then
+            ru_log_error "Skills directory not found: $skills_dir"
+            exit 1
+        fi
+
+        echo -e "${RU_BOLD}Available Skills:${RU_NC}"
+        echo ""
+
+        for skill_file in "$skills_dir"/*.sh; do
+            if [[ -f "$skill_file" ]]; then
+                local skill_basename
+                skill_basename=$(basename "$skill_file" .sh)
+                # Extract first line as description
+                local desc
+                desc=$(grep -m1 '^# ' "$skill_file" | sed 's/^# //' || echo "No description")
+                echo -e "  ${RU_GREEN}$skill_basename${RU_NC}"
+                echo -e "    $desc"
+                echo ""
+            fi
+        done
+
+        return 0
+    fi
+
+    if [[ -z "$skill_name" ]]; then
+        ru_log_error "Skill name required"
+        echo "Usage: ralph-ultra skill [--list] [<name>]"
+        exit 1
+    fi
+
+    # Run specific skill via skill runner
+    source "${RALPH_ULTRA_HOME}/lib/skills/_runner.sh"
+    ru_skill_run "$skill_name" "$PWD"
+}
+
+# Command: dashboard
+ru_cmd_dashboard() {
+    if ! ru_init_check_project; then
+        ru_log_error "Not in a Ralph Ultra project"
+        exit 1
+    fi
+    source "${RALPH_ULTRA_HOME}/lib/observability/dashboard.sh"
+    ru_dashboard_run "$PWD"
+}
+
+# Command: config
+ru_cmd_config() {
+    local action=""
+    local key=""
+    local value=""
+
+    if [[ $# -lt 1 ]]; then
+        ru_log_error "Action required (get|set)"
+        echo "Usage: ralph-ultra config <get|set> <key> [value]"
+        exit 1
+    fi
+
+    action="$1"
+    shift
+
+    case "$action" in
+        get)
+            if [[ $# -lt 1 ]]; then
+                ru_log_error "Key required"
+                exit 1
+            fi
+            key="$1"
+
+            if ! ru_init_check_project; then
+                ru_log_error "Not in a Ralph Ultra project"
+                exit 1
+            fi
+
+            local config_file=".ralph-ultra/config.json"
+            if [[ ! -f "$config_file" ]]; then
+                ru_log_error "Config file not found: $config_file"
+                exit 1
+            fi
+
+            local result
+            result=$(ru_json_get "$config_file" ".$key")
+            echo "$result"
+            ;;
+
+        set)
+            if [[ $# -lt 2 ]]; then
+                ru_log_error "Key and value required"
+                exit 1
+            fi
+            key="$1"
+            value="$2"
+
+            if ! ru_init_check_project; then
+                ru_log_error "Not in a Ralph Ultra project"
+                exit 1
+            fi
+
+            local config_file=".ralph-ultra/config.json"
+            if [[ ! -f "$config_file" ]]; then
+                ru_log_error "Config file not found: $config_file"
+                exit 1
+            fi
+
+            ru_json_set "$config_file" ".$key" "$value"
+            ru_log_success "Config updated: $key = $value"
+            ;;
+
+        *)
+            ru_log_error "Unknown action: $action"
+            echo "Usage: ralph-ultra config <get|set> <key> [value]"
+            exit 1
+            ;;
+    esac
+}
+
+# Main dispatcher
+ru_main() {
+    local cmd="${1:-help}"
+    shift || true
+
+    case "$cmd" in
+        init)      ru_cmd_init "$@" ;;
+        fix)       ru_cmd_fix "$@" ;;
+        run)       ru_cmd_run "$@" ;;
+        status)    ru_cmd_status ;;
+        prd)       ru_cmd_prd ;;
+        skill)     ru_cmd_skill "$@" ;;
+        dashboard) ru_cmd_dashboard ;;
+        config)    ru_cmd_config "$@" ;;
+        version)   ru_cmd_version ;;
+        help|--help|-h) ru_cmd_help ;;
+        *)
+            ru_log_error "Unknown command: $cmd"
+            echo ""
+            ru_cmd_help
+            exit 1
+            ;;
+    esac
+}
+
+ru_main "$@"

@@ -1,0 +1,11 @@
+{
+  "name": "ralph-ultra-marketplace",
+  "description": "Ralph Ultra — Autonomous development loop with 21 production skills for Claude Code",
+  "plugins": [
+    {
+      "owner": "kimhons",
+      "repo": "ralph-ultra-claude-code",
+      "ref": "main"
+    }
+  ]
+}

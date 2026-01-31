@@ -1,0 +1,48 @@
+# CLAUDE.md - Ralph Ultra for Flutter
+
+## Project
+- **Name**: {{PROJECT_NAME}}
+- **Description**: A Flutter application built with the Ralph Ultra system.
+
+## Commands
+- **Install Dependencies**: `flutter pub get`
+- **Run Development**: `flutter run`
+- **Run Tests**: `flutter test`
+- **Run Widget Tests**: `flutter test test/widget_test.dart`
+- **Run Integration Tests**: `flutter test integration_test/`
+- **Run Linter**: `flutter analyze`
+- **Build for iOS**: `flutter build ios`
+- **Build for Android**: `flutter build apk`
+
+## Code Style
+- **Language**: Dart 3.x
+- **Framework**: Flutter 3.x
+- **State Management**: Riverpod (or Provider/BLoC as configured)
+- **Formatting**: `dart format .`
+
+## Architecture & Patterns
+- **Directory Structure**:
+  - `/lib`: Main application code
+  - `/lib/screens`: UI screens
+  - `/lib/widgets`: Reusable widgets
+  - `/lib/models`: Data models
+  - `/lib/services`: Business logic and API clients
+  - `/lib/providers`: State management
+  - `/test`: Unit and widget tests
+  - `/integration_test`: E2E tests
+- **Widget Composition**: Build small, composable widgets. Extract complex widgets into separate files.
+- **State Management**: Use Riverpod providers for global state. Use StatefulWidget for local UI state only.
+- **Navigation**: Use named routes defined in a centralized router.
+
+## Production-Ready Mandates
+- **Security**: Store API keys in environment variables or secure storage. Validate all user input.
+- **Error Handling**: Use try/catch in async code. Show user-friendly error messages with SnackBar or dialogs.
+- **Performance**: Use `const` constructors wherever possible. Lazy-load heavy widgets with `FutureBuilder`.
+- **Platform Channels**: When using native code (iOS/Android), ensure proper error handling on both sides.
+- **Testing**: Write widget tests for UI components. Write integration tests for critical user flows.
+
+## Verification Workflow
+1. `flutter analyze` must pass with zero errors.
+2. `flutter test` must pass all unit and widget tests.
+3. For UI changes, run the app on a simulator/emulator and visually verify the changes.
+4. Test on both iOS and Android if the feature is platform-specific.
