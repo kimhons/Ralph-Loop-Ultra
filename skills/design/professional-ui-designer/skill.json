@@ -1,0 +1,59 @@
+{
+  "name": "professional-ui-designer",
+  "version": "1.0.0",
+  "description": "Advanced UI/UX design skill that ensures professional, accessible, and aesthetically superior interfaces that distinguish your product from AI slop",
+  "author": "Ralph Ultra Team",
+  "category": "design",
+  "dependencies": {
+    "system": ["jq", "git"],
+    "npm": ["@figma/figma-api", "sharp", "imagemin"],
+    "python": ["pillow", "accessibility-checker"]
+  },
+  "outputs": {
+    "type": "json",
+    "schema": {
+      "status": "success | failure | warning",
+      "data": {
+        "design_tokens": "object",
+        "accessibility_report": "object", 
+        "component_analysis": "array",
+        "design_improvements": "array",
+        "aesthetic_score": "number"
+      },
+      "message": "string"
+    }
+  },
+  "config": {
+    "timeout": 180,
+    "requires_network": true,
+    "requires_git": true,
+    "cache_duration": 3600,
+    "cache_key": "design_system_hash",
+    "auto_invoke_triggers": [
+      "component_creation",
+      "style_validation",
+      "accessibility_check",
+      "design_review"
+    ]
+  },
+  "design_standards": {
+    "accessibility": {
+      "wcag_version": "2.1",
+      "compliance_level": "AA",
+      "contrast_ratio_min": 4.5,
+      "large_text_contrast_min": 3.0
+    },
+    "visual_hierarchy": {
+      "spacing_system": "8px_base_grid",
+      "typography_scale": "modular_scale_1.25",
+      "color_system": "semantic_tokens",
+      "component_consistency": "strict"
+    },
+    "aesthetics": {
+      "design_language": "modern_professional",
+      "animation_duration": "200-300ms",
+      "micro_interactions": "required",
+      "brand_differentiation": "high"
+    }
+  }
+}
